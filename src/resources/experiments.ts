@@ -9,10 +9,17 @@ export type ExperimentVariant = {
   patch?: Json;
   /** A different published form of the workspace: a whole-flow variant. */
   formId?: string;
+  /**
+   * Changes anything on the original form's current published definition, resolved per request (a base publish updates the arm).
+   * An object is a JSON Merge Patch (RFC 7396). An array is a JSON Patch (RFC 6902) whose paths may address array elements by id: `/fields/[id=connect]/required`.
+   * A/B tests only; not with `formId`. Validated at create and update (422 with the path).
+   */
+  definitionPatch?: Json | DefinitionPatchOp[];
 };
+export type DefinitionPatchOp = { op: "add" | "remove" | "replace" | "move" | "copy" | "test"; path: string; from?: string; value?: unknown };
 export type Experiment = {
   id: string; formId: string; name: string; status: ExperimentStatus; kind: ExperimentKind; entrySlug: string | null;
-  variants: (ExperimentVariant & { paused?: boolean })[]; winnerVariantId: string | null; config: Json; startedAt: number | null; endedAt: number | null;
+  variants: (ExperimentVariant & { paused?: boolean; /** Set when a later publish of the form made definitionPatch invalid; the version serves the original. */ patchError?: { path?: string; message: string } })[]; winnerVariantId: string | null; config: Json; startedAt: number | null; endedAt: number | null;
   /** Where the owner sees this test in the dashboard. */
   dashboardUrl: string;
 };
@@ -42,6 +49,8 @@ export class ExperimentsResource {
   declareWinner(id: string, variantId: string, promote?: boolean, o?: RequestOptions) { return this.h.data<{ experiment: Experiment }>("PATCH", `/experiments/${id}`, { body: { action: "winner", variantId, promote }, ...o }); }
   /** Keeps the winning version per segment as permanent targeting rules and ends the test. */
   personalize(id: string, body: { attrs?: string[]; minProbability?: number } = {}, o?: RequestOptions) { return this.h.data<Json>("PATCH", `/experiments/${id}`, { body: { action: "personalize", ...body }, ...o }); }
+  /** The definition a version shows: the form's current published definition with the version's definitionPatch applied. */
+  variantDefinition(id: string, variantId: string, o?: RequestOptions) { return this.h.data<{ variantId: string; baseVersionId: string | null; definition: Json; patchError?: { path?: string; message: string } }>("GET", `/experiments/${id}/variants/${variantId}/definition`, o); }
   results(id: string, o?: RequestOptions) { return this.h.data<Json>("GET", `/experiments/${id}/results`, o); }
   /** Report a downstream goal for a user from your backend (key needs form:write). `uid` is the id your app passes to the form. */
   reportConversion(id: string, body: Conversion, o?: RequestOptions) { return this.h.data<ConversionResult>("POST", `/experiments/${id}/conversions`, { body, ...o }); }

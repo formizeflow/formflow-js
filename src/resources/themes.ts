@@ -11,6 +11,8 @@ export class ThemesResource {
   presets(o?: RequestOptions) { return this.h.data<ThemeRecord[]>("GET", "/themes/presets", o); }
   /** Proposes a theme from a public page's CSS custom properties, fonts and radius. Saves nothing; `found` lists what was read. */
   fromUrl(url: string, o?: RequestOptions) { return this.h.data<{ theme: Theme; found: string[] }>("POST", "/themes/from-url", { body: { url }, ...o }); }
+  /** Creates a theme from shadcn/Tailwind CSS (`:root` and `.dark` blocks of HSL, hex or oklch variables). `dryRun` returns it without saving. */
+  fromCss(body: { css: string; name?: string }, o?: RequestOptions & { dryRun?: boolean }) { const { dryRun, ...rest } = o ?? {}; return this.h.data<{ name: string; definition: Theme; found: string[]; id?: string }>("POST", "/themes/from-css", { body, ...(dryRun ? { query: { dryRun: 1 } } : {}), ...rest }); }
   get(id: string, o?: RequestOptions) { return this.h.data<ThemeRecord>("GET", `/themes/${id}`, o); }
   create(body: { name: string; definition: Theme }, o?: RequestOptions) { return this.h.data<ThemeRecord>("POST", "/themes", { body, ...o }); }
   update(id: string, body: { name?: string; definition?: Theme }, o?: RequestOptions) { return this.h.data<ThemeRecord>("PATCH", `/themes/${id}`, { body, ...o }); }

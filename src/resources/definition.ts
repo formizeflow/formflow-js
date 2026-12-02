@@ -133,8 +133,12 @@ export interface FieldDefinition {
   icon?: string;
   /** A secondary "skip this step" control with this label: advances, records field_skipped, and waives required. */
   skippableLabel?: string;
-  /** app_action: the host action to run (web onRequest / native request) and its params ({item.id}, {item.label} inside repeats). The host's result is the answer. */
+  /** repeating_group: id of a choice field (choicesSource or static choices). One row per picked choice, in pick order, no add/remove; minItems and maxItems are ignored. {item.id}, {item.label} and {item.imageUrl} work in the children's label, params and statusKey. Stored as [{ item: "<choice id>", <childId>: value }]. */
+  repeatFor?: string;
+  /** app_action: the host action to run (web onRequest / native request) and its params ({item.id}, {item.label}, {item.imageUrl} inside repeats). The host's result is the answer. */
   action?: string; params?: Record<string, string>; doneLabel?: string; pendingLabel?: string;
+  /** app_action: button text while the request is in flight (default "Working..."), the error text, and the row image (http(s) url, {item.imageUrl} works). */
+  loadingLabel?: string; errorLabel?: string; // imageUrl (the row image) is declared once below with the other image fields
   /** app_action: a live attribute; truthy = done (for results that arrive later, after { pending: true }). */
   statusKey?: string; layout?: "button" | "row";
   /** Skip the question when prefill, the named attribute (default: the field id) or the profile lookup already gives a value; it is recorded with source "profile". */
@@ -167,6 +171,8 @@ export interface FieldDefinition {
   autocomplete?: boolean;
   /** Choice fields. */
   choiceLayout?: "stack" | "columns" | "hug" | "flow";
+  /** Where the selected mark sits: top-right (filled circle with a check at the corner), left (before the label) or none. Overrides theme.choiceIndicator. */
+  choiceIndicator?: "top-right" | "left" | "none";
   /** 1-6, or per breakpoint (sm from 640px, lg from 1024px). */
   columns?: number | { base?: number; sm?: number; lg?: number };
   /** Logo or image size in tile choices, 16-128 px. */
@@ -254,6 +260,10 @@ export type Section = {
   /** group = all fields on one screen in question modes. */
   layout?: "default" | "group";
   collapsible?: boolean; defaultOpen?: boolean; tint?: string; stickyHeader?: boolean;
+  /** Hide this section's heading (the description stays). */
+  hideTitle?: boolean;
+  /** Short label in a progress stepper; default the section title. */
+  stepLabel?: string;
   /** Page layouts: the section's fields inside one card. */
   card?: boolean;
   /** Page layouts: equal columns (1-4) for fields without their own width. */
@@ -313,6 +323,10 @@ export type PartStyleBase = {
   backdropBlur?: number; blur?: number; brightness?: number; grayscale?: number;
   transform?: { rotate?: number; scale?: number; translateX?: number; translateY?: number; skewX?: number };
   transition?: { duration?: number; easing?: "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out" };
+  /** Size (px) of every icon inside the part. */
+  iconSize?: number;
+  /** actionGroup: colour and width (px) of the lines between rows. */
+  dividerColor?: string; dividerWidth?: number;
   mixBlendMode?: "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten";
 };
 /** Colour, border, outline, shadow, transform and opacity: what hover, active and disabled (and focus) may change. */
@@ -339,8 +353,9 @@ export type PartStyle = PartStyleInner & {
 };
 export type PartName =
   | "page" | "stage" | "screen" | "card" | "fieldCard" | "header" | "title" | "description" | "sectionTitle" | "sectionDescription" | "questionTitle" | "questionDescription"
-  | "number" | "required" | "input" | "placeholder" | "select" | "choice" | "choiceSelected" | "choiceLabel" | "choiceIndicator" | "choices" | "matrix" | "matrixColumnLabel" | "matrixRowLabel" | "matrixCell" | "matrixMark" | "scaleCell" | "scaleCellSelected" | "link" | "badge" | "button" | "buttonSecondary" | "actionButton"
-  | "progress" | "progressTrack" | "error" | "endingTitle" | "endingDescription" | "siteHeader" | "siteFooter" | "brand" | "logo" | "divider" | "image"
+  | "number" | "required" | "input" | "placeholder" | "select" | "choice" | "choiceSelected" | "choiceLabel" | "choiceIndicator" | "choices" | "matrix" | "matrixColumnLabel" | "matrixRowLabel" | "matrixCell" | "matrixMark" | "scaleCell" | "scaleCellSelected" | "link" | "badge" | "button" | "buttonSecondary" | "actionButton" | "actionGroup" | "actionRow" | "actionIcon" | "actionStatus"
+  | "actionImage" | "actionTitle" | "actionDescription" | "actionSkip" | "actionStatusDone" | "actionStatusPending" | "actionStatusError" | "choiceImage"
+  | "progress" | "progressTrack" | "progressStep" | "progressStepDone" | "progressStepActive" | "progressFooter" | "error" | "endingTitle" | "endingDescription" | "siteHeader" | "siteFooter" | "brand" | "logo" | "divider" | "image"
   | "region" | "regionItem" | "siteCaret" | "calendar" | "calendarDay" | "calendarNav"
   | "hero" | "matrixCorner" | "matrixNote" | "siteLogo" | "siteLink" | "siteAction" | "datePick" | "actionsNote" | "pin" | "nav" | "navButton" | "blankCaption" | "comb";
 export type PartStyles = { [K in PartName]?: PartStyle };
@@ -427,7 +442,11 @@ export type NotificationSettings = {
   rules?: { id: string; name?: string; when: Condition; to?: string[]; toFieldIds?: string[]; subject?: string; body?: string; includeAnswers?: boolean }[];
 };
 export type FormSettings = {
+  /** https origins (e.g. "https://app.example.com") a custom field's `component` URL may load an ES module from. The module runs with the form page's privileges: list only origins you control. */
+  componentOrigins?: string[];
   presentation?: PresentationMode;
+  /** Alias of theme.progress (same shape); theme.progress wins when both are set. */
+  progress?: Theme["progress"];
   showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string };
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
@@ -539,7 +558,7 @@ export type FormSettings = {
   personalization?: { resumeByUid?: boolean; resumeTtlHours?: number; requireSignedUid?: boolean; ai?: { enabled?: boolean; maxFollowUps?: number; consentFieldId?: string } };
   /** Respondent AI assistant (web chat). Answers only from `knowledge` (text kept server-side; `sourceUrl` is a citation, never fetched); `canFill` lets it suggest field values the respondent confirms one by one; handoff mails the conversation to `email` (viaEmail) or links to `url`. */
   assistant?: { enabled?: boolean; title?: string; greeting?: string; tone?: string; knowledge?: { id: string; title: string; text: string; sourceUrl?: string }[]; canFill?: boolean; maxTurns?: number; handoff?: { viaEmail?: boolean; email?: string; url?: string; label?: string } };
-  /** Analytics and ad pixels (gtm, ga4, metaPixel, googleAds, linkedin, tiktok with submitEvent "SubmitForm" | "CompleteRegistration" | "Contact"); shape is documented in /developers/form-builder. */
+  /** Analytics and ad pixels (gtm, ga4, metaPixel, googleAds, linkedin, tiktok with submitEvent "SubmitForm" | "CompleteRegistration" | "Contact"); shape is documented in /docs/form-builder. */
   tracking?: Record<string, unknown>;
   externalStorage?: ExternalStorageSettings;
   notifications?: NotificationSettings;
@@ -560,7 +579,7 @@ export type ThemeArt = { url: string; placement?: "top-left" | "top-right" | "bo
 export type Theme = {
   colors: { primary: string; background: string; text: string; secondary?: string; muted?: string; error?: string; buttonText?: string; fieldBackground?: string; border?: string; heading?: string; surface?: string; mutedBackground?: string; accentBackground?: string; ring?: string };
   /** Overrides while the active scheme is dark; absent = the built-in dark palette. Colors accept hex, hsl() and rgb(). */
-  dark?: { colors?: Partial<Theme["colors"]>; surface?: string; progress?: { color?: string; track?: string } };
+  dark?: { colors?: Partial<Theme["colors"]>; surface?: string; progress?: { color?: string; track?: string }; parts?: PartStyles; tokens?: Theme["tokens"]; background?: Partial<Pick<ThemeBackground, "kind" | "value" | "overlayOpacity">> };
   /** Stroke width of lucide icons, 0.5-3 (default 1.75). */
   iconStroke?: number;
   font?: string; headingFont?: string; fontSize?: "sm" | "md" | "lg"; radius?: number; spacing?: "compact" | "normal" | "relaxed";
@@ -594,10 +613,12 @@ export type Theme = {
   choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain";
   /** Default row layout of every choice field; a field's own choiceLayout wins. */
   choiceLayout?: "hug" | "full" | "grid";
+  /** Default selected mark of every choice; a field's own choiceIndicator wins. */
+  choiceIndicator?: "top-right" | "left" | "none";
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
   nav?: { style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
-  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
+  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
   numberStyle?: "arrow" | "badge" | "none";
   numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
   subMarker?: "box" | "letter";
@@ -643,6 +664,8 @@ export type FormDefinition = {
   scoring?: Scoring;
   leadScoring?: LeadScoring;
   settings?: FormSettings;
+  /** Saved workspace theme (thm_...), live-linked: editing the theme restyles the form without a republish. `theme` merges on top. */
+  themeId?: string;
   theme?: ThemeOverrides;
   /** Up to 20 rules: while `when` holds for the live answers, `theme` merges over the base theme; later rules win. */
   themeRules?: ThemeRule[];

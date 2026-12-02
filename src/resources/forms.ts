@@ -12,7 +12,7 @@ export type Form = {
   /** The form's editor in the dashboard. */
   dashboardUrl: string;
 };
-export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; publishedBy: string; createdAt: number };
+export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; /** updatedAt of the linked saved theme when this version was published; null when none or a preset. */ themeRevision?: number | null; publishedBy: string; createdAt: number };
 export type CreateFormInput = { name: string; definition?: FormDefinition; templateId?: string; folderId?: string; slug?: string };
 export type UpdateFormInput = {
   name?: string; description?: string | null; slug?: string; themeId?: string | null; folderId?: string | null;
