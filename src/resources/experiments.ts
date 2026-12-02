@@ -45,6 +45,12 @@ export class ExperimentsResource {
   results(id: string, o?: RequestOptions) { return this.h.data<Json>("GET", `/experiments/${id}/results`, o); }
   /** Report a downstream goal for a user from your backend (key needs form:write). `uid` is the id your app passes to the form. */
   reportConversion(id: string, body: Conversion, o?: RequestOptions) { return this.h.data<ConversionResult>("POST", `/experiments/${id}/conversions`, { body, ...o }); }
+  /** Up to 100 conversions in one call; `results` has one entry per item, in order. */
+  reportConversions(id: string, conversions: Conversion[], o?: RequestOptions) { return this.h.data<{ results: (ConversionResult & { index: number })[] }>("POST", `/experiments/${id}/conversions`, { body: { conversions }, ...o }); }
+  /** Records each conversion for every running or completed test at an entry address that the uid is assigned to; no experiment ids needed. Up to 100. Needs form:write or experiment:report. */
+  reportConversionsByEntry(entrySlug: string, conversions: Conversion[], o?: RequestOptions) { return this.h.data<{ entrySlug: string; experiments: number; results: { index: number; event: string; experiments: (ConversionResult & { experimentId: string })[] }[] }>("POST", "/conversions", { body: { entrySlug, conversions }, ...o }); }
+  /** Erase one uid across the workspace: its responses (including partials), and its assignments, exposures and conversions in every test. Needs submission:delete; audit logged. */
+  eraseRespondent(uid: string, o?: RequestOptions) { return this.h.data<{ erased: { submissions: number; assignments: number; exposures: number; conversions: number; sessions: number; journeyEvents: number } }>("DELETE", `/respondents/${encodeURIComponent(uid)}`, o); }
   explain(id: string, o?: RequestOptions) { return this.h.data<Json>("POST", `/experiments/${id}/ai/explain`, { body: {}, ...o }); }
   suggest(id: string, o?: RequestOptions) { return this.h.data<Json>("POST", `/experiments/${id}/ai/suggest`, { body: {}, ...o }); }
 }

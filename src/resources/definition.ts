@@ -7,7 +7,7 @@ export type FieldType =
   | "star_rating" | "rating" | "nps" | "emoji_rating" | "slider" | "csat" | "ces" | "opinion_scale"
   | "file_upload" | "product" | "quantity" | "coupon" | "payment" | "order_summary" | "donation"
   | "hidden" | "calculated" | "consent" | "legal" | "signature" | "appointment" | "location" | "barcode" | "statement" | "custom" | "ai_followup" | "ai_interview" | "repeating_group"
-  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person";
+  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action";
 
 export type MediaLayout = "stack" | "split_left" | "split_right" | "wallpaper" | "float_left" | "float_right";
 export type Media = {
@@ -129,8 +129,14 @@ export interface FieldDefinition {
   map?: { center?: { lat: number; lng: number }; zoom?: number; tileUrl?: string; searchUrl?: string; search?: boolean; attribution?: string };
   /** long_text: lined paper; color is a #rrggbb hex, lineHeight 16-60 px. */
   ruled?: { color?: string; lineHeight?: number };
-  /** Leading icon in single-line text inputs: lucide icon name in kebab-case. */
+  /** Leading icon in single-line text inputs, and the row icon of app_action: lucide icon name (kebab-case, optional "lucide:" prefix). */
   icon?: string;
+  /** A secondary "skip this step" control with this label: advances, records field_skipped, and waives required. */
+  skippableLabel?: string;
+  /** app_action: the host action to run (web onRequest / native request) and its params ({item.id}, {item.label} inside repeats). The host's result is the answer. */
+  action?: string; params?: Record<string, string>; doneLabel?: string; pendingLabel?: string;
+  /** app_action: a live attribute; truthy = done (for results that arrive later, after { pending: true }). */
+  statusKey?: string; layout?: "button" | "row";
   /** Skip the question when prefill, the named attribute (default: the field id) or the profile lookup already gives a value; it is recorded with source "profile". */
   skipIfKnown?: boolean | { attribute?: string };
   /** Classify the open-text answer into one of these categories with AI; the category id is stored in the variable `variableId`. */
@@ -161,7 +167,14 @@ export interface FieldDefinition {
   autocomplete?: boolean;
   /** Choice fields. */
   choiceLayout?: "stack" | "columns" | "hug" | "flow";
-  columns?: number;
+  /** 1-6, or per breakpoint (sm from 640px, lg from 1024px). */
+  columns?: number | { base?: number; sm?: number; lg?: number };
+  /** Logo or image size in tile choices, 16-128 px. */
+  imageSize?: number;
+  /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
+  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } };
+  /** Applied after the source: ids in this order first. */ choiceOrder?: string[];
+  /** Applied after the source: only these ids. */ choiceFilter?: string[];
   /** columns layout: across (default) or down (top to bottom per column) */
   /** packed: each column stacks on its own; an option spanning every column starts a new band. */ fillOrder?: "across" | "down" | "packed";
   hideKeys?: boolean;
@@ -235,6 +248,8 @@ export type Section = {
   id: string; title?: string; description?: string; fieldIds: string[]; visibleWhen?: Condition;
   /** Fields repeat as a list of entries; answers are an array of rows under answers[section.id]. */
   repeatable?: boolean; minItems?: number; maxItems?: number; itemLabel?: string; addLabel?: string;
+  /** Show this section once per choice picked in that field; answers are keyed <fieldId>__<itemId>. */
+  repeatFor?: string;
   titlePlacement?: "inside" | "above";
   /** group = all fields on one screen in question modes. */
   layout?: "default" | "group";
@@ -340,7 +355,10 @@ export type SiteBar = {
   actions?: { label: string; url: string; style?: "button" | "outline" | "link" }[];
 };
 export type Ending = {
-  id: string; title: string; body?: string; redirectUrl?: string; redirectDelaySec?: number; ctaLabel?: string; ctaUrl?: string; ctaRoute?: string; ctaTarget?: "top" | "blank" | "self"; when?: Condition; showScore?: boolean; allowDownload?: boolean; media?: Media; share?: boolean; confetti?: boolean;
+  id: string; title: string; body?: string; redirectUrl?: string; redirectDelaySec?: number; ctaLabel?: string; ctaUrl?: string; ctaRoute?: string; ctaTarget?: "top" | "blank" | "self"; ctaIcon?: string; icon?: string;
+  /** Several calls to action (max 6), each with a url or an in-app route (posted to the host as redirect.route). */
+  ctas?: { label: string; url?: string; route?: string; icon?: string; description?: string; style?: "primary" | "secondary" | "card" }[];
+  when?: Condition; showScore?: boolean; allowDownload?: boolean; media?: Media; share?: boolean; confetti?: boolean;
   /** Chained ending: a continue button leads here. */
   nextEndingId?: string;
   fillAgain?: boolean;
@@ -540,7 +558,11 @@ export type ThemeBackground = {
 /** Decorative art anchored to a corner or edge. Transparent png and svg keep their aspect ratio. */
 export type ThemeArt = { url: string; placement?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "left" | "right" | "top" | "bottom"; size?: number; sizeUnit?: "%" | "px"; opacity?: number; repeat?: boolean; front?: boolean };
 export type Theme = {
-  colors: { primary: string; background: string; text: string; secondary?: string; muted?: string; error?: string; buttonText?: string; fieldBackground?: string; border?: string; heading?: string };
+  colors: { primary: string; background: string; text: string; secondary?: string; muted?: string; error?: string; buttonText?: string; fieldBackground?: string; border?: string; heading?: string; surface?: string; mutedBackground?: string; accentBackground?: string; ring?: string };
+  /** Overrides while the active scheme is dark; absent = the built-in dark palette. Colors accept hex, hsl() and rgb(). */
+  dark?: { colors?: Partial<Theme["colors"]>; surface?: string; progress?: { color?: string; track?: string } };
+  /** Stroke width of lucide icons, 0.5-3 (default 1.75). */
+  iconStroke?: number;
   font?: string; headingFont?: string; fontSize?: "sm" | "md" | "lg"; radius?: number; spacing?: "compact" | "normal" | "relaxed";
   buttonStyle?: "solid" | "outline" | "pill"; fieldStyle?: "outline" | "filled" | "underline";
   logoUrl?: string; backgroundImageUrl?: string; transition?: "none" | "fade" | "slide"; colorScheme?: "light" | "dark" | "auto"; customCss?: string;
@@ -575,7 +597,7 @@ export type Theme = {
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
   nav?: { style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
-  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "none"; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
+  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
   numberStyle?: "arrow" | "badge" | "none";
   numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
   subMarker?: "box" | "letter";

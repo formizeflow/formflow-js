@@ -25,7 +25,8 @@ export type WebhookEvent =
       /** "uid:<user id>" when the respondent was signed in, else null. */
       respondentId: string | null;
     }>
-  | Envelope<"submission.updated", { submissionId: string; formId: string; fields: string[]; status: string }>
+  | Envelope<"submission.updated", { submissionId: string; formId: string; fields: string[]; status: string; attributes?: Record<string, string | number | boolean>; uid?: string | null }>
+  | Envelope<"submission.section_completed", { submissionId: string; formId: string; uid: string | null; sectionId: string; answersSoFar: Record<string, unknown>; attributes: Record<string, string | number | boolean> }>
   | Envelope<"submission.deleted", { submissionId: string; formId: string }>
   | Envelope<"comment.created", { commentId: string; submissionId: string; formId: string; authorId: string; mentions: number }>
   | Envelope<"member.added", { membershipId: string; userId: string; role: string; organizationId: string }>
