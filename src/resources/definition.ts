@@ -321,6 +321,8 @@ export type PartStyleBase = {
   textShadow?: { x: number; y: number; blur: number; color: string }[];
   shadow?: PartShadow; opacity?: number;
   backdropBlur?: number; blur?: number; brightness?: number; grayscale?: number;
+  /** A CSS filter list (invert, hue-rotate, brightness, contrast, grayscale, saturate, sepia, opacity, blur, drop-shadow), max 6, e.g. "invert(1) hue-rotate(180deg)". */
+  filter?: string;
   transform?: { rotate?: number; scale?: number; translateX?: number; translateY?: number; skewX?: number };
   transition?: { duration?: number; easing?: "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out" };
   /** Size (px) of every icon inside the part. */
