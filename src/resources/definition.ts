@@ -193,6 +193,12 @@ export interface FieldDefinition {
   randomize?: boolean; keepLetters?: boolean;
   /** multiple choice: drop the "choose as many" line */
   hideHint?: boolean;
+  /** false drops the hint line (same as hideHint) */
+  hint?: boolean;
+  /** the choice grid shows this many rows and scrolls inside a bordered box */
+  maxVisibleRows?: number;
+  /** a filter box above the choices (single_choice, multiple_choice, dropdown, multi_select) */
+  searchable?: boolean;
   allowOther?: boolean;
   min?: number;
   max?: number;
@@ -620,7 +626,7 @@ export type Theme = {
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
   nav?: { style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
-  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
+  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; layout?: "inline" | "bar"; compactBelow?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
   numberStyle?: "arrow" | "badge" | "none";
   numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
   subMarker?: "box" | "letter";
