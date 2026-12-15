@@ -90,3 +90,7 @@ const results = await ff.experiments.results("exp_123"); // frequentist + Bayesi
 `ff.public.getForm(slug)`, `unlock(slug, password)` (httpOnly cookie; use `credentials: "include"` in browsers), `start`, `save`, `complete`.
 
 The types in `resources/*.ts` are maintained by hand next to `/openapi.json`; when you add an endpoint, update both.
+
+## Types
+
+Response and request types are generated from `openapi.json`, the single source of truth (`generated/openapi.ts`, via `npm run gen:sdk`; `npm run check:sdk` and `src/sdk/generated-types.test.ts` fail when it is stale). The exported names (`Folder`, `WebhookEndpoint`, ...) alias the generated schemas, so the spec and the SDK cannot drift. Webhook event payloads in `webhook-events.ts` stay hand-written: the spec has no `webhooks` section yet.

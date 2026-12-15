@@ -1,7 +1,7 @@
 /** Form definition types (mirror of the server model; keep in sync with openapi.json components.schemas). */
 export type CopyBy = { fieldId: string; map: Record<string, { title?: string; description?: string; buttonLabel?: string }> };
 /** Skip / exit-intent prompt: `url` offers open `url`, `app_action` offers ask the host for action `name`, `remind` lets the visitor leave and the response.skipped webhook carries the resume link. Answers are stored on the response and forwarded as formflow_exit_reason. */
-export type ExitIntercept = { survey?: { fieldId: string; question?: string; choices: { id: string; label: string }[] }; offers?: { label: string; action: "app_action" | "url" | "remind"; name?: string; url?: string }[]; showOnce?: boolean };
+export type ExitIntercept = { survey?: { fieldId: string; question?: string; /** Omitted: later / not_now / unsure / other. */ choices?: { id: string; label: string }[] }; offers?: { label: string; action: "app_action" | "url" | "remind"; name?: string; url?: string }[]; showOnce?: boolean; /** onExitIntent only: "onSkip" uses settings.onSkip as it is. */ sameAs?: "onSkip" };
 export type FieldType =
   | "short_text" | "long_text" | "email" | "phone" | "url" | "name" | "address" | "company" | "job_title" | "secret"
   | "integer" | "decimal" | "currency" | "percentage" | "number_range" | "date" | "time" | "datetime" | "duration"
@@ -89,7 +89,8 @@ export type ValidationRule =
 export interface FieldDefinition {
   id: string;
   type: FieldType;
-  label: string;
+  /** Optional (default "") for whole-step fields: custom asSection, media, app_action tiles. */
+  label?: string;
   description?: string;
   helpText?: string;
   placeholder?: string;
@@ -143,13 +144,15 @@ export interface FieldDefinition {
   /** repeating_group: id of a choice field (choicesSource or static choices). One row per picked choice, in pick order, no add/remove; minItems and maxItems are ignored. {item.id}, {item.label} and {item.imageUrl} work in the children's label, params and statusKey. Stored as [{ item: "<choice id>", <childId>: value }]. */
   repeatFor?: string;
   /** app_action: the host action to run (web onRequest / native request) and its params ({item.id}, {item.label}, {item.imageUrl} inside repeats). The host's result is the answer. */
-  action?: string; params?: Record<string, string>; doneLabel?: string; /** Shown under the action once it finished; piping and live attributes work ("{attrs.connected_count} to go"). */ successMessage?: string; pendingLabel?: string;
+  action?: string; /** Strings support piping; numbers, booleans, lists and objects (an experiment arm's params) reach the host unchanged. */ params?: Record<string, string | number | boolean | null | unknown[] | Record<string, unknown>>; doneLabel?: string; /** app_action: celebrate when the host answers that the action is done. */ celebrate?: "confetti" | "check" | "none";
+  /** app_action with repeatFor: a tiles group (an alias of repeating_group layout "tiles" around this action). row.state is the live attribute ("{attrs.conn.{item.id}}"), row.states maps its values to labels, row.skippable false hides Skip, minDone as below. */
+  row?: { label?: string; state?: string; skippable?: boolean; states?: Record<string, string | { label: string; tone?: "done" | "pending" | "warn" }> }; /** Shown under the action once it finished; piping and live attributes work ("{attrs.connected_count} to go"). */ successMessage?: string; pendingLabel?: string;
   /** app_action: button text while the request is in flight (default "Working..."), the error text, and the row image (http(s) url, {item.imageUrl} works). */
   loadingLabel?: string; errorLabel?: string; // imageUrl (the row image) is declared once below with the other image fields
   /** app_action: a live attribute; truthy = done (for results that arrive later, after { pending: true }). */
-  statusKey?: string; layout?: "button" | "row" | "rows" | "tiles";
+  statusKey?: string;
   /** repeating_group with repeatFor and layout "tiles": one card per row with a live status (stateKey = attribute name, {item.id} replaced; states maps its value to a label and tone) and a Skip button (skipLabel). Done when minDone rows are done or skipped. */
-  minDone?: number; skipLabel?: string; stateKey?: string; states?: Record<string, { label: string; tone?: "done" | "pending" | "warn" }>;
+  minDone?: number; skipLabel?: string; /** tiles: false hides the Skip button. */ skippable?: boolean; stateKey?: string; states?: Record<string, { label: string; tone?: "done" | "pending" | "warn" }>;
   /** custom: true = the component is a whole step (no label chrome) that controls Next through api.complete() / api.setCanContinue(bool); config is patchable per variant. */
   /** media: video (mp4 / HLS), lottie (JSON) or an image carousel. The answer is the furthest progress 0-100, so logic can test "watched at least 50"; with required, minWatchPct must be reached. Emits formflow_media_progress. */
   src?: string; images?: { url: string; alt?: string }[]; poster?: string; autoplay?: boolean; loop?: boolean; controls?: boolean; minWatchPct?: number;
@@ -185,10 +188,12 @@ export interface FieldDefinition {
   autocomplete?: boolean;
   /** Choice fields. */
   choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
+  /** app_action: button, row, rows or tiles. single_choice and multiple_choice: alias of choiceLayout. */
+  layout?: "button" | "row" | "rows" | "tiles" | "stack" | "columns" | "hug" | "flow";
   /** Where the selected mark sits: top-right (filled circle with a check at the corner), left (before the label) or none. Overrides theme.choiceIndicator. */
   choiceIndicator?: "top-right" | "left" | "none";
   /** 1-6, or per breakpoint (sm from 640px, lg from 1024px). */
-  columns?: number | { base?: number; sm?: number; lg?: number };
+  columns?: number | { base?: number; sm?: number; lg?: number; /** alias of base */ mobile?: number; /** alias of lg */ desktop?: number };
   /** Logo or image size in tile choices, 16-128 px. */
   imageSize?: number;
   /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
@@ -206,7 +211,7 @@ export interface FieldDefinition {
   choices?: Choice[];
   randomize?: boolean; keepLetters?: boolean;
   /** Preselect choices (when unanswered) from a live attribute holding choice ids (array or "a,b,c"; a profile lookup fills attributes too). They show a "Detected" badge (`badge` overrides it); analytics preselect_result / formflow_preselect_result {field_id, result: kept|changed} is sent when the visitor leaves the step. */
-  preselect?: { attr: string; badge?: string };
+  preselect?: { attr?: string; /** alias of attr: "attrs.detected_platforms" */ from?: string; badge?: string };
   /** multiple choice: drop the "choose as many" line */
   hideHint?: boolean;
   /** false drops the hint line (same as hideHint) */
@@ -219,6 +224,8 @@ export interface FieldDefinition {
   min?: number;
   max?: number;
   step?: number | boolean; // number: the input step; custom: true = a whole step
+  /** custom: alias of step: true. */ asSection?: boolean;
+  /** media: video starts muted (autoplay always does). */ muted?: boolean;
   /** date: segments (typed day, month, year), selects (three dropdowns with captions) or native (the browser's own date input). */
   /** single = one typed box with the calendar button inside (part datePick). */
   /** short_text also takes "comb" (one box per character). */
@@ -268,14 +275,14 @@ export interface FieldDefinition {
   blanks?: { id: string; answer?: string; width?: number; /** a short line under the blank ("First Name"); part blankCaption */ caption?: string; /** a pick-one blank: a select of these options inside the sentence */ options?: string[]; placeholder?: string; /** px width of this blank */ boxWidth?: number; /** extra px before this blank */ marginLeft?: number }[]; boxes?: { id: string; label: string }[]; requireAll?: boolean;
   palette?: string[]; allowCustom?: boolean; parts?: string[]; minNights?: number; maxNights?: number; imageUrl?: string; penColor?: string; maxClicks?: number;
   /** person: where people come from ("members" or "table"), the table and the column shown as the name. */
-  source?: "members" | "table" | "video" | "lottie" | "carousel"; /* media: video, lottie or carousel */ tableId?: string; labelColumn?: string;
+  source?: "members" | "table" | "video" | "lottie" | "carousel" | { kind: "video" | "lottie" | "carousel"; /** a url or a med_ media id */ url?: string; images?: (string | { url: string; alt?: string })[] }; /* media: video, lottie or carousel, or { kind, url } */ tableId?: string; labelColumn?: string;
   [typeSpecific: string]: unknown;
 }
 
 export type Section = {
   id: string; title?: string; description?: string; fieldIds: string[]; visibleWhen?: Condition;
   /** Journey stage id: dropped from the first session (headless decide) and shown alone in that stage. */
-  deferToJourney?: string;
+  deferToJourney?: string | { stage: string };
   /** Fields repeat as a list of entries; answers are an array of rows under answers[section.id]. */
   repeatable?: boolean; minItems?: number; maxItems?: number; itemLabel?: string; addLabel?: string;
   /** Show this section once per choice picked in that field; answers are keyed <fieldId>__<itemId>. */
@@ -290,7 +297,11 @@ export type Section = {
   stepLabel?: string;
   /** Page blocks (testimonial, stat, logos, guarantee, text, ...) at the top and at the bottom of this section; `place` is ignored. Patchable per variant. */
   header?: PageBlock[]; footer?: PageBlock[];
+  /** Short form of header (place "before", default) and footer (place "after") blocks: stat { value, label }, logos { items: ["ebay", "poshmark"] } (marketplace names, image urls or { url, alt }), testimonial { quote, name, role, rotate, more }, guarantee { icon, text }. Patchable per variant. */
+  blocks?: { type: "stat" | "logos" | "testimonial" | "guarantee"; place?: "before" | "after"; heading?: string; value?: string; label?: string; items?: (string | { url?: string; alt?: string })[]; quote?: string; name?: string; author?: string; role?: string; avatarUrl?: string; rotate?: boolean; more?: { quote: string; author: string; role?: string; avatarUrl?: string }[]; icon?: string; text?: string }[];
   /** A tip (optional clip and button) shown once the visitor sat idle on this step for afterSeconds. Fires analytics idle_hint_shown, forwarded as formflow_idle_hint_shown {section_id}. */
+  /** Alias for minDone on this section's tiles group (repeating_group with repeatFor). */
+  minDone?: number;
   idleHint?: { afterSeconds: number; text: string; media?: Media; action?: { label: string; action: "app_action" | "url"; name?: string; url?: string } };
   /** A help button in the section header that asks the host for app action `action` (e.g. open chat), with events action_requested for field "help:<sectionId>". */
   help?: { label: string; action: string; params?: Record<string, string> };
@@ -445,7 +456,7 @@ export type PageBlock = BlockBase & (
   | { kind: "testimonial"; quote: string; author: string; role?: string; avatarUrl?: string; /** Further quotes: the block rotates through all of them every intervalSec (default 6; still for reduced motion). */ more?: { quote: string; author: string; role?: string; avatarUrl?: string }[]; intervalSec?: number }
   /** A headline number: a literal or a live attribute ("{attrs.listings}"). Hidden while the value is empty. */
   | { kind: "stat"; value: string; label: string }
-  | { kind: "logos"; heading?: string; logos: { url: string; alt: string }[] }
+  | { kind: "logos"; heading?: string; logos: { url?: string; alt: string }[] }
   | { kind: "guarantee"; icon?: string; text: string }
   | { kind: "faq"; heading?: string; items: { q: string; a: string }[] }
   | { kind: "footer"; text?: string; links?: { label: string; url: string }[] }
@@ -489,6 +500,8 @@ export type FormSettings = {
   presentation?: PresentationMode;
   /** Alias of theme.progress (same shape); the two merge key by key, theme.progress winning on a key both set. */
   progress?: Theme["progress"];
+  /** Alias of progress for the stepper: { preCompleted: [{ label }], display: "steps" | "percent" | "bar", countHidden, minutesLeft } with style "stepper"; wins over progress on a key both set. minutesLeft falls back to 20 s per question until a section has 30 visits. */
+  stepper?: Theme["progress"];
   showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;

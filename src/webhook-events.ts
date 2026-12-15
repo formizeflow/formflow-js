@@ -51,8 +51,8 @@ export type WebhookEvent =
   | Envelope<"form.submit_failing", { formId: string; slug: string; failed: number; completed: number; consecutive: number; lastReason: string }>
   /** A proven uid left an open partial idle (forwarding on). `resumeUrl` is a deep link back, valid 14 days: settings.resumeUrlTemplate, else the hosted form. */
   | Envelope<"response.abandoned", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number }>
-  /** A proven uid ended the flow on purpose (widget.skip()); same payload as response.abandoned. */
-  | Envelope<"response.skipped", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number }>
+  /** A proven uid ended the flow on purpose (widget.skip()); same payload as response.abandoned, plus `remindAt` (ms) when they took the "remind me" offer. */
+  | Envelope<"response.skipped", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number; remindAt?: number }>
   | Envelope<"webhook.test", Record<string, unknown>>;
 
 export type WebhookEventType = WebhookEvent["type"];

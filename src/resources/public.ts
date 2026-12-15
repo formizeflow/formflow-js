@@ -45,6 +45,8 @@ export class PublicClient {
   }
   /** Headless decide for native rendering: show or not, which variant or journey step, resume and the published definition. Holdout answers `show: false`; excluded (outside traffic or targeting) answers `show: true` with the original form and no experiment id. */
   decide(body: DecideRequest, signal?: AbortSignal) { return this.call<DecideResult>("POST", "/onboarding/decide", body, signal); }
+  /** Decide-only path: count the uid as exposed at the test's `exposeAt` when your app draws that step itself. The uid must be proven (`uid_sig` or `atlas_token`); idempotent per uid. `id` is the experiment id or its entry address. */
+  expose(id: string, body: { uid?: string; uid_sig?: string; atlas_token?: string; at: { sectionId?: string; fieldId?: string }; consent?: boolean }, signal?: AbortSignal) { return this.call<{ recorded: boolean; variantId?: string; reason?: string }>("POST", `/experiments/${encodeURIComponent(id)}/exposures`, body, signal); }
   /** A journey as a checklist (done / open / locked per stage) for a dashboard widget. The uid must be proven (`uid_sig` or `atlas_token`). */
   checklist(body: { journey: string; uid?: string; uid_sig?: string; atlas_token?: string; attributes?: Record<string, string | number | boolean>; ph_distinct?: string }, signal?: AbortSignal) { return this.call<Checklist>("POST", "/onboarding/checklist", body, signal); }
   /** Report a goal for a signed uid (or `atlas_token`) with no API key. Needs a running or finished test at `entrySlug`; rate limited per uid. */

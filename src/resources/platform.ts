@@ -1,10 +1,12 @@
 import type { HttpClient, RequestOptions } from "../core";
+import type { components } from "../generated/openapi";
 
 type Json = Record<string, unknown>;
-export type Folder = { id: string; name: string; parentId: string | null; workspaceId: string; createdAt: number };
+/** Generated from openapi.json. */
+export type Folder = components["schemas"]["Folder"];
 export type CustomDomain = { id: string; hostname: string; status: string; [k: string]: unknown };
 export type IntegrationConnection = { id: string; provider: string; name: string; status: string; scopes: string[]; lastError: string | null; createdAt: number };
-export type MediaAsset = { id: string; kind: "image" | "video" | "font"; name: string; mime: string; size: number; alt: string | null; decorative: boolean; url: string; createdAt: number };
+export type MediaAsset = components["schemas"]["MediaAsset"];
 export type WorkflowBody = { name: string; formId?: string | null; trigger?: string; /** 5-field UTC cron, for trigger "schedule" */ schedule?: string | null; condition?: Json | null; steps: Json[]; enabled?: boolean };
 export type Workflow = WorkflowBody & { id: string; createdAt: number; updatedAt: number };
 

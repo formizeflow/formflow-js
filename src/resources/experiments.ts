@@ -7,6 +7,8 @@ export type ExperimentVariant = {
   id: string; name: string; weight: number;
   /** Copy, layout, theme knobs, blocks; `question` for question-level tests, `params: { fieldId, values }` (an app_action's params for this arm) for kind "params". */
   patch?: Json;
+  /** kind "params": this arm's params per app_action field, `{ "choose_plan": { trialDays: 14, defaultInterval: "year" } }` (one field per test). Strings are piped; numbers, booleans, lists and objects reach onRequest unchanged. */
+  params?: Record<string, Record<string, unknown>>;
   /** A different published form of the workspace: a whole-flow variant. */
   formId?: string;
   /**

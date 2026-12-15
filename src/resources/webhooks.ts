@@ -1,4 +1,5 @@
 import type { HttpClient, ListParams, Page, RequestOptions } from "../core";
+import type { components } from "../generated/openapi";
 
 export const EVENT_TYPES = [
   "form.published", "form.updated", "form.archived", "form.deleted", "submission.created", "submission.completed", "submission.updated", "submission.section_completed", "submission.deleted",
@@ -11,10 +12,14 @@ export const EVENT_TYPES = [
   "response.abandoned",
   "response.skipped",
 ] as const;
-export type EventType = (typeof EVENT_TYPES)[number];
+/** Generated from openapi.json; the check below fails to compile when EVENT_TYPES and the spec disagree. */
+export type EventType = components["schemas"]["EventType"];
+const _inSpec: readonly EventType[] = EVENT_TYPES;
+const _complete: EventType extends (typeof EVENT_TYPES)[number] ? true : never = true;
+void _inSpec; void _complete;
 
-export type WebhookEndpoint = { id: string; url: string; events: (EventType | "*")[]; formId: string | null; enabled: boolean; lastDeliveryAt?: number | null; createdAt?: number };
-export type WebhookDelivery = { id: string; endpointId: string; eventType: string; status: "pending" | "succeeded" | "failed" | "dead"; attempts: number; responseStatus: number | null; error: string | null; createdAt: number };
+export type WebhookEndpoint = components["schemas"]["WebhookEndpoint"];
+export type WebhookDelivery = components["schemas"]["WebhookDelivery"];
 
 export class WebhooksResource {
   constructor(private readonly h: HttpClient) {}

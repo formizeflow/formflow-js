@@ -1,4 +1,5 @@
 import type { HttpClient, ListParams, Page, RequestOptions } from "../core";
+import type { components } from "../generated/openapi";
 import type { DefinitionIssue, FieldDefinition, FormDefinition, Section, LogicRule, ThemeOverrides, Ending, Welcome, FormSettings } from "./definition";
 
 export type FormStatus = "draft" | "published" | "closed" | "archived" | "deleted";
@@ -14,6 +15,8 @@ export type Form = {
 };
 export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; /** updatedAt of the linked saved theme when this version was published; null when none or a preset. */ themeRevision?: number | null; publishedBy: string; createdAt: number };
 export type CreateFormInput = { name: string; definition?: FormDefinition; templateId?: string; folderId?: string; slug?: string };
+/** A whole definition, or a partial one: top-level keys optional, sections only need their `id`. */
+export type PutDefinitionInput = Partial<Omit<FormDefinition, "sections">> & { sections?: (Partial<Section> & { id: string })[] };
 export type UpdateFormInput = {
   name?: string; description?: string | null; slug?: string; themeId?: string | null; folderId?: string | null;
   /** Replaces the whole draft. Requires `expectedRevision` (409 conflict if the draft moved on). */
@@ -54,7 +57,7 @@ export type DraftOperation =
   | { op: "set_endings"; endings: Ending[] };
 export type OperationsResult = { form: Form; applied: number; issues: DefinitionIssue[] };
 
-export type FormComment = { id: string; formId: string; fieldId: string | null; authorId: string; body: string; mentions: string[]; resolvedAt: number | null; resolvedBy: string | null; createdAt: number };
+export type FormComment = components["schemas"]["FormComment"];
 export class FormsResource {
   constructor(private readonly h: HttpClient) {}
 
@@ -64,6 +67,8 @@ export class FormsResource {
   get(id: string, o?: RequestOptions) { return this.h.data<Form>("GET", `/forms/${id}`, o); }
   create(body: CreateFormInput, o?: RequestOptions) { return this.h.data<Form>("POST", "/forms", { body, ...o }); }
   update(id: string, body: UpdateFormInput, o?: RequestOptions) { return this.h.data<Form>("PATCH", `/forms/${id}`, { body, ...o }); }
+  /** Replaces the draft definition (a body with `fields`) or merges a partial one into it by id (settings key by key, sections by id). `expectedRevision` is optional; default: the current draft. */
+  putDefinition(id: string, definition: PutDefinitionInput, expectedRevision?: number, o?: RequestOptions) { return this.h.data<Form>("PUT", `/forms/${id}/definition${expectedRevision ? `?expectedRevision=${expectedRevision}` : ""}`, { body: definition, ...o }); }
   delete(id: string, o?: RequestOptions) { return this.h.data<null>("DELETE", `/forms/${id}`, o); }
   /** Copy a form; pass `workspaceId` to copy into another workspace you can write to (user/OAuth credentials). */
   duplicate(id: string, body: { name?: string; workspaceId?: string } = {}, o?: RequestOptions) { return this.h.data<Form>("POST", `/forms/${id}/duplicate`, { body, ...o }); }
