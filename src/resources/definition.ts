@@ -1,4 +1,7 @@
 /** Form definition types (mirror of the server model; keep in sync with openapi.json components.schemas). */
+export type CopyBy = { fieldId: string; map: Record<string, { title?: string; description?: string; buttonLabel?: string }> };
+/** Skip / exit-intent prompt: `url` offers open `url`, `app_action` offers ask the host for action `name`, `remind` lets the visitor leave and the response.skipped webhook carries the resume link. Answers are stored on the response and forwarded as formflow_exit_reason. */
+export type ExitIntercept = { survey?: { fieldId: string; question?: string; choices: { id: string; label: string }[] }; offers?: { label: string; action: "app_action" | "url" | "remind"; name?: string; url?: string }[]; showOnce?: boolean };
 export type FieldType =
   | "short_text" | "long_text" | "email" | "phone" | "url" | "name" | "address" | "company" | "job_title" | "secret"
   | "integer" | "decimal" | "currency" | "percentage" | "number_range" | "date" | "time" | "datetime" | "duration"
@@ -7,7 +10,7 @@ export type FieldType =
   | "star_rating" | "rating" | "nps" | "emoji_rating" | "slider" | "csat" | "ces" | "opinion_scale"
   | "file_upload" | "product" | "quantity" | "coupon" | "payment" | "order_summary" | "donation"
   | "hidden" | "calculated" | "consent" | "legal" | "signature" | "appointment" | "location" | "barcode" | "statement" | "custom" | "ai_followup" | "ai_interview" | "repeating_group"
-  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action";
+  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media";
 
 export type MediaLayout = "stack" | "split_left" | "split_right" | "wallpaper" | "float_left" | "float_right";
 export type Media = {
@@ -106,6 +109,10 @@ export interface FieldDefinition {
   integrationKey?: string;
   media?: Media;
   buttonLabel?: string;
+  /** Advance on select (true) or wait for Next (false); overrides settings.autoAdvance for this field. */
+  autoAdvance?: boolean;
+  /** Answer-driven copy: the answer of fieldId (a choice id) picks the title, description and buttonLabel. */
+  copyBy?: CopyBy;
   trackAnalytics?: boolean;
   /** Canvas layout: top-left corner of the card on the board, px 0-10000; absent = automatic placement. */
   canvas?: { x: number; y: number };
@@ -136,11 +143,18 @@ export interface FieldDefinition {
   /** repeating_group: id of a choice field (choicesSource or static choices). One row per picked choice, in pick order, no add/remove; minItems and maxItems are ignored. {item.id}, {item.label} and {item.imageUrl} work in the children's label, params and statusKey. Stored as [{ item: "<choice id>", <childId>: value }]. */
   repeatFor?: string;
   /** app_action: the host action to run (web onRequest / native request) and its params ({item.id}, {item.label}, {item.imageUrl} inside repeats). The host's result is the answer. */
-  action?: string; params?: Record<string, string>; doneLabel?: string; pendingLabel?: string;
+  action?: string; params?: Record<string, string>; doneLabel?: string; /** Shown under the action once it finished; piping and live attributes work ("{attrs.connected_count} to go"). */ successMessage?: string; pendingLabel?: string;
   /** app_action: button text while the request is in flight (default "Working..."), the error text, and the row image (http(s) url, {item.imageUrl} works). */
   loadingLabel?: string; errorLabel?: string; // imageUrl (the row image) is declared once below with the other image fields
   /** app_action: a live attribute; truthy = done (for results that arrive later, after { pending: true }). */
-  statusKey?: string; layout?: "button" | "row";
+  statusKey?: string; layout?: "button" | "row" | "rows" | "tiles";
+  /** repeating_group with repeatFor and layout "tiles": one card per row with a live status (stateKey = attribute name, {item.id} replaced; states maps its value to a label and tone) and a Skip button (skipLabel). Done when minDone rows are done or skipped. */
+  minDone?: number; skipLabel?: string; stateKey?: string; states?: Record<string, { label: string; tone?: "done" | "pending" | "warn" }>;
+  /** custom: true = the component is a whole step (no label chrome) that controls Next through api.complete() / api.setCanContinue(bool); config is patchable per variant. */
+  /** media: video (mp4 / HLS), lottie (JSON) or an image carousel. The answer is the furthest progress 0-100, so logic can test "watched at least 50"; with required, minWatchPct must be reached. Emits formflow_media_progress. */
+  src?: string; images?: { url: string; alt?: string }[]; poster?: string; autoplay?: boolean; loop?: boolean; controls?: boolean; minWatchPct?: number;
+  /** app_action layout "row": per-field override of theme.actionRows (stackBelow, stackedButtons, buttonsAlign). */
+  stackBelow?: number | false; stackedButtons?: "row" | "column"; buttonsAlign?: "end" | "start" | "stretch";
   /** Skip the question when prefill, the named attribute (default: the field id) or the profile lookup already gives a value; it is recorded with source "profile". */
   skipIfKnown?: boolean | { attribute?: string };
   /** Classify the open-text answer into one of these categories with AI; the category id is stored in the variable `variableId`. */
@@ -170,7 +184,7 @@ export interface FieldDefinition {
   /** address: server-proxied suggestions; manual entry always works. */
   autocomplete?: boolean;
   /** Choice fields. */
-  choiceLayout?: "stack" | "columns" | "hug" | "flow";
+  choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
   /** Where the selected mark sits: top-right (filled circle with a check at the corner), left (before the label) or none. Overrides theme.choiceIndicator. */
   choiceIndicator?: "top-right" | "left" | "none";
   /** 1-6, or per breakpoint (sm from 640px, lg from 1024px). */
@@ -191,6 +205,8 @@ export interface FieldDefinition {
   badgePlacement?: "top_left" | "top_right" | "bottom_left" | "bottom_right" | "inline" | "above";
   choices?: Choice[];
   randomize?: boolean; keepLetters?: boolean;
+  /** Preselect choices (when unanswered) from a live attribute holding choice ids (array or "a,b,c"; a profile lookup fills attributes too). They show a "Detected" badge (`badge` overrides it); analytics preselect_result / formflow_preselect_result {field_id, result: kept|changed} is sent when the visitor leaves the step. */
+  preselect?: { attr: string; badge?: string };
   /** multiple choice: drop the "choose as many" line */
   hideHint?: boolean;
   /** false drops the hint line (same as hideHint) */
@@ -202,7 +218,7 @@ export interface FieldDefinition {
   allowOther?: boolean;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | boolean; // number: the input step; custom: true = a whole step
   /** date: segments (typed day, month, year), selects (three dropdowns with captions) or native (the browser's own date input). */
   /** single = one typed box with the calendar button inside (part datePick). */
   /** short_text also takes "comb" (one box per character). */
@@ -252,12 +268,14 @@ export interface FieldDefinition {
   blanks?: { id: string; answer?: string; width?: number; /** a short line under the blank ("First Name"); part blankCaption */ caption?: string; /** a pick-one blank: a select of these options inside the sentence */ options?: string[]; placeholder?: string; /** px width of this blank */ boxWidth?: number; /** extra px before this blank */ marginLeft?: number }[]; boxes?: { id: string; label: string }[]; requireAll?: boolean;
   palette?: string[]; allowCustom?: boolean; parts?: string[]; minNights?: number; maxNights?: number; imageUrl?: string; penColor?: string; maxClicks?: number;
   /** person: where people come from ("members" or "table"), the table and the column shown as the name. */
-  source?: "members" | "table"; tableId?: string; labelColumn?: string;
+  source?: "members" | "table" | "video" | "lottie" | "carousel"; /* media: video, lottie or carousel */ tableId?: string; labelColumn?: string;
   [typeSpecific: string]: unknown;
 }
 
 export type Section = {
   id: string; title?: string; description?: string; fieldIds: string[]; visibleWhen?: Condition;
+  /** Journey stage id: dropped from the first session (headless decide) and shown alone in that stage. */
+  deferToJourney?: string;
   /** Fields repeat as a list of entries; answers are an array of rows under answers[section.id]. */
   repeatable?: boolean; minItems?: number; maxItems?: number; itemLabel?: string; addLabel?: string;
   /** Show this section once per choice picked in that field; answers are keyed <fieldId>__<itemId>. */
@@ -270,6 +288,16 @@ export type Section = {
   hideTitle?: boolean;
   /** Short label in a progress stepper; default the section title. */
   stepLabel?: string;
+  /** Page blocks (testimonial, stat, logos, guarantee, text, ...) at the top and at the bottom of this section; `place` is ignored. Patchable per variant. */
+  header?: PageBlock[]; footer?: PageBlock[];
+  /** A tip (optional clip and button) shown once the visitor sat idle on this step for afterSeconds. Fires analytics idle_hint_shown, forwarded as formflow_idle_hint_shown {section_id}. */
+  idleHint?: { afterSeconds: number; text: string; media?: Media; action?: { label: string; action: "app_action" | "url"; name?: string; url?: string } };
+  /** A help button in the section header that asks the host for app action `action` (e.g. open chat), with events action_requested for field "help:<sectionId>". */
+  help?: { label: string; action: string; params?: Record<string, string> };
+  /** Celebration when the visitor completes this section (hidden for reduced motion). */
+  celebrate?: "confetti" | "check" | "none";
+  /** Answer-driven copy: the answer of fieldId picks this section's title, description and buttonLabel. */
+  copyBy?: CopyBy;
   /** Page layouts: the section's fields inside one card. */
   card?: boolean;
   /** Page layouts: equal columns (1-4) for fields without their own width. */
@@ -361,7 +389,7 @@ export type PartStyle = PartStyleInner & {
 };
 export type PartName =
   | "page" | "stage" | "screen" | "card" | "fieldCard" | "header" | "title" | "description" | "sectionTitle" | "sectionDescription" | "questionTitle" | "questionDescription"
-  | "number" | "required" | "input" | "placeholder" | "select" | "choice" | "choiceSelected" | "choiceLabel" | "choiceIndicator" | "choices" | "matrix" | "matrixColumnLabel" | "matrixRowLabel" | "matrixCell" | "matrixMark" | "scaleCell" | "scaleCellSelected" | "link" | "badge" | "button" | "buttonSecondary" | "actionButton" | "actionGroup" | "actionRow" | "actionIcon" | "actionStatus"
+  | "number" | "required" | "input" | "placeholder" | "select" | "choice" | "choiceSelected" | "choiceLabel" | "choiceIndicator" | "choices" | "matrix" | "matrixColumnLabel" | "matrixRowLabel" | "matrixCell" | "matrixMark" | "scaleCell" | "scaleCellSelected" | "link" | "badge" | "button" | "buttonSecondary" | "actionButton" | "actionGroup" | "actionRow" | "actionIcon" | "actionStatus" | "actionButtons" | "actionRowStacked" | "actionButtonsStacked"
   | "actionImage" | "actionTitle" | "actionDescription" | "actionSkip" | "actionStatusDone" | "actionStatusPending" | "actionStatusError" | "choiceImage"
   | "progress" | "progressTrack" | "progressStep" | "progressStepDone" | "progressStepActive" | "progressFooter" | "error" | "endingTitle" | "endingDescription" | "siteHeader" | "siteFooter" | "brand" | "logo" | "divider" | "image"
   | "region" | "regionItem" | "siteCaret" | "calendar" | "calendarDay" | "calendarNav"
@@ -381,7 +409,7 @@ export type Ending = {
   id: string; title: string; body?: string; redirectUrl?: string; redirectDelaySec?: number; ctaLabel?: string; ctaUrl?: string; ctaRoute?: string; ctaTarget?: "top" | "blank" | "self"; ctaIcon?: string; icon?: string;
   /** Several calls to action (max 6), each with a url or an in-app route (posted to the host as redirect.route). */
   ctas?: { label: string; url?: string; route?: string; icon?: string; description?: string; style?: "primary" | "secondary" | "card" }[];
-  when?: Condition; showScore?: boolean; allowDownload?: boolean; media?: Media; share?: boolean; confetti?: boolean;
+  when?: Condition; showScore?: boolean; allowDownload?: boolean; media?: Media; share?: boolean; confetti?: boolean; /** confetti | check | none; wins over `confetti`. */ celebrate?: "confetti" | "check" | "none";
   /** Chained ending: a continue button leads here. */
   nextEndingId?: string;
   fillAgain?: boolean;
@@ -414,7 +442,11 @@ export type PageBlock = BlockBase & (
   | { kind: "hero"; heading: string; body?: string; imageUrl?: string; imageAlt?: string; ctaLabel?: string }
   | { kind: "text"; heading?: string; body: string }
   | { kind: "image"; url: string; alt?: string; caption?: string }
-  | { kind: "testimonial"; quote: string; author: string; role?: string; avatarUrl?: string }
+  | { kind: "testimonial"; quote: string; author: string; role?: string; avatarUrl?: string; /** Further quotes: the block rotates through all of them every intervalSec (default 6; still for reduced motion). */ more?: { quote: string; author: string; role?: string; avatarUrl?: string }[]; intervalSec?: number }
+  /** A headline number: a literal or a live attribute ("{attrs.listings}"). Hidden while the value is empty. */
+  | { kind: "stat"; value: string; label: string }
+  | { kind: "logos"; heading?: string; logos: { url: string; alt: string }[] }
+  | { kind: "guarantee"; icon?: string; text: string }
   | { kind: "faq"; heading?: string; items: { q: string; a: string }[] }
   | { kind: "footer"; text?: string; links?: { label: string; url: string }[] }
   | { kind: "banner"; text: string; linkLabel?: string; linkUrl?: string; tone?: "brand" | "info" | "success" | "warning" | "danger" | "dark"; align?: "left" | "center"; sticky?: boolean }
@@ -452,10 +484,12 @@ export type NotificationSettings = {
 export type FormSettings = {
   /** https origins (e.g. "https://app.example.com") a custom field's `component` URL may load an ES module from. The module runs with the form page's privileges: list only origins you control. */
   componentOrigins?: string[];
+  /** https origins a media field's video, lottie and image urls may come from, besides /api/media paths. */
+  mediaOrigins?: string[];
   presentation?: PresentationMode;
-  /** Alias of theme.progress (same shape); theme.progress wins when both are set. */
+  /** Alias of theme.progress (same shape); the two merge key by key, theme.progress winning on a key both set. */
   progress?: Theme["progress"];
-  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string };
+  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
   closeAt?: string; maxResponses?: number; oneResponsePerRespondent?: boolean;
@@ -623,10 +657,12 @@ export type Theme = {
   choiceLayout?: "hug" | "full" | "grid";
   /** Default selected mark of every choice; a field's own choiceIndicator wins. */
   choiceIndicator?: "top-right" | "left" | "none";
+  /** app_action rows: stackBelow = row width in px under which the row stacks (default 480, false = never); stackedButtons = "row" (side by side, default) or "column"; buttonsAlign = button group alignment while not stacked (default "end"). */
+  actionRows?: { stackBelow?: number | false; stackedButtons?: "row" | "column"; buttonsAlign?: "end" | "start" | "stretch" };
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
   nav?: { style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
-  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; layout?: "inline" | "bar"; compactBelow?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number };
+  progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string | false; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; layout?: "inline" | "bar"; compactBelow?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number; preCompleted?: { label: string }[]; display?: "steps" | "percent" | "bar"; countHidden?: boolean; minutesLeft?: boolean };
   numberStyle?: "arrow" | "badge" | "none";
   numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
   subMarker?: "box" | "letter";

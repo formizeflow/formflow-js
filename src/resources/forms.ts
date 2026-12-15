@@ -71,6 +71,8 @@ export class FormsResource {
   restore(id: string, o?: RequestOptions) { return this.h.data<Form>("POST", `/forms/${id}/restore`, { body: {}, ...o }); }
   /** Throws ValidationError whose `details.issues` lists the blocking problems. */
   publish(id: string, { force, ...o }: RequestOptions & { force?: boolean } = {}) { return this.h.data<PublishResult>("POST", `/forms/${id}/publish`, { body: force ? { force } : {}, ...o }); }
+  /** Dry run of a public submit against the published (default) or draft definition: nothing is stored, sent or charged; `skipped` lists the checks it cannot run. */
+  validateSubmission(id: string, body: { answers: Record<string, unknown>; attributes?: Record<string, string | number | boolean>; urlParams?: Record<string, string>; version?: "draft" | "published" }, o?: RequestOptions) { return this.h.data<{ ok: boolean; errors: { path: string; code: string; message: string; max?: number }[]; skipped: string[] }>("POST", `/forms/${id}/validate-submission`, { body, ...o }); }
   /** Idempotent create-or-update of the draft by slug (global slugs); with `publish: true` publishes only when the definition changed. */
   upsertBySlug(slug: string, body: UpsertFormInput, o?: RequestOptions) { return this.h.data<UpsertFormResult>("PUT", `/forms/by-slug/${encodeURIComponent(slug)}`, { body, ...o }); }
   /** The theme the draft would publish with right now (workspace default, saved theme, brand kit and inline overrides merged; CSS sanitized). */

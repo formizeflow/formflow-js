@@ -49,7 +49,13 @@ export type ProfileSourceInput =
   | { kind: "lucida"; name: string; host?: string; projectId: string; apiKey: string };
 export type ProfileSource = { id: string; name: string; kind: "endpoint" | "posthog" | "lucida"; config: Record<string, string>; createdAt: number; updatedAt: number };
 
-export type JourneyStage = { id: string; name: string; formId?: string; entrySlug?: string; after?: { stage?: string; event?: string; days?: number }; when?: Condition };
+export type JourneyStage = { id: string; name: string; formId?: string; entrySlug?: string; after?: { stage?: string; event?: string; days?: number }; when?: Condition;
+  /** Locked until this live attribute holds, e.g. { attr: "connected_count", op: "gte", value: 1 }. */
+  openWhen?: { attr: string; op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "not_contains" | "starts_with" | "ends_with" | "matches" | "is_empty" | "is_not_empty" | "includes_any" | "includes_all" | "includes_none" | "before" | "after"; value?: string | number | boolean | string[] | null };
+  /** Checklist widget copy. */
+  description?: string };
+export type ChecklistItem = { id: string; name: string; description?: string; status: "done" | "open" | "locked"; formSlug?: string; entrySlug?: string };
+export type Checklist = { journeyId: string; items: ChecklistItem[]; done: number; total: number };
 export type JourneyInput = { name: string; status?: "draft" | "active" | "paused"; definition: { stages: JourneyStage[]; eventSourceId?: string } };
 export type Journey = { id: string; name: string; status: "draft" | "active" | "paused"; definition: JourneyInput["definition"]; createdAt: number; updatedAt: number };
 export type JourneyAnalytics = {

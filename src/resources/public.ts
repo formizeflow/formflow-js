@@ -1,6 +1,6 @@
 import { errorFor } from "../errors";
 import type { FormDefinition, Theme } from "./definition";
-import type { DecideRequest, DecideResult } from "./onboarding";
+import type { Checklist, DecideRequest, DecideResult } from "./onboarding";
 
 /** Respondent-facing endpoints. No API key; safe to use from browsers. Cookies are required only for password-protected forms. */
 export type PublicForm = {
@@ -45,6 +45,8 @@ export class PublicClient {
   }
   /** Headless decide for native rendering: show or not, which variant or journey step, resume and the published definition. Holdout answers `show: false`; excluded (outside traffic or targeting) answers `show: true` with the original form and no experiment id. */
   decide(body: DecideRequest, signal?: AbortSignal) { return this.call<DecideResult>("POST", "/onboarding/decide", body, signal); }
+  /** A journey as a checklist (done / open / locked per stage) for a dashboard widget. The uid must be proven (`uid_sig` or `atlas_token`). */
+  checklist(body: { journey: string; uid?: string; uid_sig?: string; atlas_token?: string; attributes?: Record<string, string | number | boolean>; ph_distinct?: string }, signal?: AbortSignal) { return this.call<Checklist>("POST", "/onboarding/checklist", body, signal); }
   /** Report a goal for a signed uid (or `atlas_token`) with no API key. Needs a running or finished test at `entrySlug`; rate limited per uid. */
   reportConversion(entrySlug: string, body: { uid?: string; uid_sig?: string; atlas_token?: string; event: string; eventId?: string; firstOnly?: boolean }, signal?: AbortSignal) {
     return this.call<{ recorded: boolean; attributed: boolean; variantId?: string }>("POST", `/experiments/${encodeURIComponent(entrySlug)}/conversions`, body, signal);

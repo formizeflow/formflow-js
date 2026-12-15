@@ -40,7 +40,19 @@ export type WebhookEvent =
   | Envelope<"experiment.guardrail_breached", ExperimentEventData & { variantId: string; metric: string; relativeDrop: number; limit: number }>
   | Envelope<"experiment.winner_declared", ExperimentEventData & { winnerVariantId: string; auto: boolean; evidence?: Record<string, unknown> }>
   | Envelope<"experiment.promoted", ExperimentEventData & { winnerVariantId?: string | null; auto?: boolean; policy?: number }>
+  /** Every live version has the plan's usersPerArm exposed users. Once per test. */
+  | Envelope<"experiment.sample_reached", ExperimentEventData & { usersPerArm: number; dashboardUrl: string }>
+  /** The split between versions fails the sample ratio check (p < 0.001). Once per test. */
+  | Envelope<"experiment.srm_detected", ExperimentEventData & { p: number; observed: number[]; arms: string[]; dashboardUrl: string }>
   | Envelope<"apikey.expiring", { keyId: string; name: string; prefix: string; expiresAt: number }>
+  /** One refused submit: the API status and code, every failing input path, and the partial and step when known. */
+  | Envelope<"form.submit_failed", { formId: string; slug: string; status: number | null; code: string; paths: string[]; submissionId: string | null; stepId: string | null }>
+  /** Submits of a form keep failing: 3 in a row, or over 20% of at least 5 in the last hour. At most one per form per hour. */
+  | Envelope<"form.submit_failing", { formId: string; slug: string; failed: number; completed: number; consecutive: number; lastReason: string }>
+  /** A proven uid left an open partial idle (forwarding on). `resumeUrl` is a deep link back, valid 14 days: settings.resumeUrlTemplate, else the hosted form. */
+  | Envelope<"response.abandoned", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number }>
+  /** A proven uid ended the flow on purpose (widget.skip()); same payload as response.abandoned. */
+  | Envelope<"response.skipped", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number }>
   | Envelope<"webhook.test", Record<string, unknown>>;
 
 export type WebhookEventType = WebhookEvent["type"];
