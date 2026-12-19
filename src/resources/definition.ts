@@ -10,7 +10,7 @@ export type FieldType =
   | "star_rating" | "rating" | "nps" | "emoji_rating" | "slider" | "csat" | "ces" | "opinion_scale"
   | "file_upload" | "product" | "quantity" | "coupon" | "payment" | "order_summary" | "donation"
   | "hidden" | "calculated" | "consent" | "legal" | "signature" | "appointment" | "location" | "barcode" | "statement" | "custom" | "ai_followup" | "ai_interview" | "repeating_group"
-  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "host_step";
+  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "tags" | "host_step";
 
 export type MediaLayout = "stack" | "split_left" | "split_right" | "wallpaper" | "float_left" | "float_right";
 export type Media = {
@@ -187,7 +187,10 @@ export interface FieldDefinition {
   /** address: server-proxied suggestions; manual entry always works. */
   autocomplete?: boolean;
   /** Choice fields. */
-  choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
+  choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles" | "cards";
+  /** cards layout: ISO currency for choice prices, or free text beside them. */
+  currency?: string;
+  priceLabel?: string;
   /** app_action: button, row, rows or tiles. single_choice and multiple_choice: alias of choiceLayout. */
   layout?: "button" | "row" | "rows" | "tiles" | "stack" | "columns" | "hug" | "flow";
   /** Where the selected mark sits: top-right (filled circle with a check at the corner), left (before the label) or none. Overrides theme.choiceIndicator. */
@@ -197,7 +200,7 @@ export interface FieldDefinition {
   /** Logo or image size in tile choices, 16-128 px. */
   imageSize?: number;
   /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
-  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } };
+  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[] };
   /** Applied after the source: ids in this order first. */ choiceOrder?: string[];
   /** Applied after the source: only these ids. */ choiceFilter?: string[];
   /** columns layout: across (default) or down (top to bottom per column) */
@@ -266,13 +269,19 @@ export interface FieldDefinition {
   /** Native scheduling: weekly hours, buffers and notice; see docs/parity/done-P5.md. */
   availability?: { timezone?: string; weekly: { day: number; start: string; end: string }[]; intervalMinutes?: number; bufferMinutes?: number; minNoticeHours?: number; maxDays?: number; emailFieldId?: string; busyConnectionId?: string };
   /** Any field: the host's async check. On blur Formize POSTs { event: "field.validate", formId, slug, fieldId, value } to this https URL from the server (signed: formflow-signature, verifySignature with the workspace secret) and expects { ok: true } or { ok: false, message }. The field shows "checking"; a refusal or pending check blocks Next and submit; submit asks again; an unreachable host never blocks. validateTimeoutMs: 500-10000, default 4000. */
-  validateUrl?: string; validateTimeoutMs?: number;
+  validateUrl?: string; validateTimeoutMs?: number; /** what a timeout or unreadable reply means: "open" (default) accepts, "closed" blocks with a retry message */ validateFailure?: "open" | "closed";
   /** file_upload: the host stores the file. An https URL (the browser POSTs multipart file, fieldId, name and reads { url, id?, name?, size?, mime? }) or "host" (the widget's onUpload returns a signed { uploadUrl, method?, headers?, url, id? }). Answers are { fileId, name, size, mime, url, hostId? }. Apps fall back to Formize storage for "host". */
   uploadTo?: string;
   /** file_upload with images: pixel limits checked in the browser before upload. */
   imageLimits?: { minWidth?: number; minHeight?: number; maxWidth?: number; maxHeight?: number };
   /** list: a repeatable short-text list; the answer is string[] (blank boxes dropped), at most maxItems (default 10) entries of maxLength (default 200) characters. addLabel is the add button text. */
   maxItems?: number; addLabel?: string;
+  /** tags: free-form chips; the answer is string[] (deduped case-insensitively), at most maxTags (default 10) of maxLength (default 40) characters. suggestions are clickable popular tags; suggestFrom.url (https) is asked server-side (signed) with { q, answers } for { suggestions: string[] }. allowCustom: false accepts only suggested values. */
+  maxTags?: number; suggestions?: string[]; suggestFrom?: { url: string }; /* allowCustom: declared below (shared with color) */
+  /** long_text: "markdown" adds Write and Preview tabs (a safe subset is previewed); the answer stays the raw markdown. */
+  format?: "text" | "markdown";
+  /** repeating_group: up and down buttons on every row (default false; not for repeatFor groups). */
+  reorderable?: boolean;
   /** host_step: a step whose content the host draws (widget onStepEnter / completeStep). required defaults to true; waitingText shows while the host has not finished; height reserves px for the host's content (default 200). The answer is what completeStep was given ({ done: true } when empty). Apps pass it with formflow_fallback. */
   waitingText?: string;
   /** file_upload: open the camera on phones. */
@@ -512,6 +521,8 @@ export type FormSettings = {
   progress?: Theme["progress"];
   /** Alias of progress for the stepper: { preCompleted: [{ label }], display: "steps" | "percent" | "bar", countHidden, minutesLeft } with style "stepper"; wins over progress on a key both set. minutesLeft falls back to 20 s per question until a section has 30 visits. */
   stepper?: Theme["progress"];
+  /** multi_step: the server POSTs the answers so far to this https url when a section is completed (signed); reply { ok, hidden?, values? } or { errors?, message?, action? } */ stepWebhook?: { url: string; sections?: string[]; timeoutMs?: number; failure?: "open" | "closed" };
+  /** the server POSTs the answers before the final submit is stored (signed); reply { ok, ending? } or { errors?, message?, action? } */ finalizeWebhook?: { url: string; timeoutMs?: number; failure?: "open" | "closed" };
   showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
