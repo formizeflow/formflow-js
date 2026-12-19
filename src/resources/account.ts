@@ -42,6 +42,11 @@ export class AccountResource {
     /** atlasIssuer: https issuer whose Atlas session tokens prove a uid (`atlas_token`); null clears it. */
     update: (body: { requireSigned?: boolean; rotate?: boolean; atlasIssuer?: string | null }, o?: RequestOptions) => this.h.data<{ configured: boolean; requireSigned: boolean; atlasIssuer: string | null; secret?: string }>("PUT", "/workspace/identity", { body, ...o }),
   };
+  /** Pages on these origins (plus a form's own embedOrigins) receive ids, answers and the signed token from embed.js. localhost and http only in devEmbedOrigins. */
+  readonly embedOrigins = {
+    get: (o?: RequestOptions) => this.h.data<{ embedOrigins: string[]; devEmbedOrigins: string[] }>("GET", "/workspace/embed-origins", o),
+    update: (body: { embedOrigins?: string[]; devEmbedOrigins?: string[] }, o?: RequestOptions) => this.h.data<{ embedOrigins: string[]; devEmbedOrigins: string[] }>("PUT", "/workspace/embed-origins", { body, ...o }),
+  };
   readonly auditEvents = {
     list: (q?: ListParams & { action?: string; resourceType?: string; resourceId?: string; actorId?: string; actorType?: "user" | "api_key" | "oauth" | "system"; from?: number; to?: number }, o?: RequestOptions): Promise<Page<AuditEvent>> => this.h.page<AuditEvent>("/audit-events", q, o),
     listAll: (q?: ListParams & { action?: string; resourceType?: string; resourceId?: string; actorId?: string; actorType?: "user" | "api_key" | "oauth" | "system"; from?: number; to?: number }, o?: RequestOptions) => this.h.paginate<AuditEvent>("/audit-events", q, o),

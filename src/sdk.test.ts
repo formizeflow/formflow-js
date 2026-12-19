@@ -62,3 +62,13 @@ describe("FormFlowClient", () => {
     await expect(c.forms.get("x")).rejects.toBeInstanceOf(RateLimitError);
   });
 });
+
+describe("config-as-code helpers", () => {
+  it("defineForm and defineExperiment return their input unchanged", async () => {
+    const { defineForm, defineExperiment, form } = await import("./index");
+    const f = { slug: "s", definition: form("S").shortText("name", "Name").build() };
+    const e = { entrySlug: "s-test", name: "T" };
+    expect(defineForm(f)).toBe(f);
+    expect(defineExperiment(e)).toBe(e);
+  });
+});

@@ -94,3 +94,14 @@ The types in `resources/*.ts` are maintained by hand next to `/openapi.json`; wh
 ## Types
 
 Response and request types are generated from `openapi.json`, the single source of truth (`generated/openapi.ts`, via `npm run gen:sdk`; `npm run check:sdk` and `src/sdk/generated-types.test.ts` fail when it is stale). The exported names (`Folder`, `WebhookEndpoint`, ...) alias the generated schemas, so the spec and the SDK cannot drift. Webhook event payloads in `webhook-events.ts` stay hand-written: the spec has no `webhooks` section yet.
+
+## Signed embed values
+
+```ts
+import { verifySubmissionToken, signHiddenValues } from "@formizeflow/sdk";
+
+// your server: verify the token onSubmit handed the page (10 minute JWT, answers with choice labels), offline
+const claims = await verifySubmissionToken(token, process.env.FORMIZE_IDENTITY_SECRET!, { formId });
+// your server: sign hidden values before rendering the widget, pass { hidden, hiddenSignature }
+const hiddenSignature = await signHiddenValues(process.env.FORMIZE_IDENTITY_SECRET!, { userId });
+```

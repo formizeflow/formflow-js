@@ -58,6 +58,8 @@ export type DraftOperation =
 export type OperationsResult = { form: Form; applied: number; issues: DefinitionIssue[] };
 
 export type FormComment = components["schemas"]["FormComment"];
+/** Config as code: an identity helper that types a form's `PUT /forms/by-slug` body. Use `.mjs` (or "type": "module") for the file that imports it. */
+export const defineForm = <T extends UpsertFormInput & { slug: string }>(f: T): T => f;
 export class FormsResource {
   constructor(private readonly h: HttpClient) {}
 

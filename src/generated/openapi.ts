@@ -4762,6 +4762,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/forms/{slug}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["slug"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The host's async check of one answer: the server posts { event: "field.validate", formId, slug, fieldId, value } to the field's `validateUrl` (https, SSRF-guarded, signed in the formflow-signature header with the workspace secret or a matching webhook endpoint's secret, field.validateTimeoutMs, default 4 s) and returns the host's { ok } or { ok: false, message }. A host that times out or fails answers { ok: true }. Submit asks the host again. Nothing is stored. */
+        post: operations["validateFieldValue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/forms/{slug}/verify": {
         parameters: {
             query?: never;
@@ -7158,6 +7177,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workspace/embed-origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workspace embed origins
+         * @description Pages on these origins (merged with each form's settings.embedOrigins) receive submission ids, answers and the signed token from embed.js. Needs workspace:manage.
+         */
+        get: operations["getWorkspaceEmbedOrigins"];
+        /**
+         * Set workspace embed origins
+         * @description Send embedOrigins, devEmbedOrigins or both; a list that is not sent stays as it is. Entries are scheme://host[:port] without a path. localhost, loopback and http origins are accepted only in devEmbedOrigins.
+         */
+        put: operations["updateWorkspaceEmbedOrigins"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspace/identity": {
         parameters: {
             query?: never;
@@ -7233,6 +7276,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/forms/{slug}/height": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expected height of the embedded form
+         * @description Estimated height in px of the embedded form at the given container width, computed from the published definition (field types, label and description lengths, choice counts, section collapse, presentation). embed.js fetches it and reserves that height, with a skeleton, until the frame reports its real height. It is an estimate: conditional fields and sections are not counted, and conversational, chat and canvas forms return a fixed one-question height. Cached for 1 minute.
+         */
+        get: operations["getPublicFormHeight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/experiments/{entrySlug}/exposures": {
         parameters: {
             query?: never;
@@ -7247,6 +7310,28 @@ export interface paths {
          * @description For an app that calls decide and shows its own screen for the step named by config.exposeAt. The path segment is the experiment id (or its entry address). A valid uid_sig (or atlas_token) proves the uid, as for decide; 403 otherwise. The uid must already be assigned (decide records that). Idempotent per uid: the first call counts, later ones answer recorded false, reason already_exposed. Showing the form through the native SDK or the web embed needs no call: the embed page reports the section as shown, which counts exposure the same way on web, iOS and Android. The count needs no consent; `consent: true` also forwards the exposure event to the workspace's analytics destinations. Rate limited per uid (30/min).
          */
         post: operations["exposeExperimentPublic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/forms/{id}/analytics/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Drop-off by field
+         * @description Per field over respondent sessions: seen (field viewed), started (answered), completed (answered, then reached a later field or finished), errors (validation messages shown), medianMs (first view to the next field or the finish) and dropOffRate. Use surface=embed for embedded forms only.
+         */
+        get: operations["getFieldStats"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9534,7 +9619,8 @@ export interface components {
             cursor?: string;
             limit?: number;
             fields?: string[];
-            expand?: "form"[];
+            /** @description `choices` returns choice answers as { id, label }. */
+            expand?: ("form" | "choices")[];
             includeSensitive?: boolean;
             /** @description With `q`: search only this question's answer */
             fieldId?: string;
@@ -9617,6 +9703,8 @@ export interface components {
             action: "start";
             sessionId?: string;
             urlParams?: Record<string, never>;
+            /** @description Host draft key. With a signed uid, scopes the saved partial: a start resumes only the partial saved under the same key. */
+            draftKey?: string;
             metadata?: Record<string, never>;
             /** @description Typed respondent attributes (the form's declared `attributes`). Names: 1-64 of letters, digits, _ . : -. Text values up to 8000 characters; an attribute past the limits is rejected with validation_failed (issue path attributes.<name>). */
             attributes?: {
@@ -11325,6 +11413,8 @@ export interface components {
                     [key: string]: string;
                 };
             };
+            /** @description Short-lived (10 minutes) signed JWT (HS256) with the answers (choice answers as { id, label }), formId, versionId, submissionId, iat and exp. Present when the workspace has an identity secret and the form is not encrypted or in a protected workspace. embed.js hands it to onSubmit; verify it offline with verifySubmissionToken. */
+            token?: string;
         };
         CoFillView: {
             /** @description Highest entry version in the session. */
@@ -13416,6 +13506,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -13423,6 +13515,7 @@ export interface components {
             /** @constant */
             type: "short_text";
             maxLength?: number;
+            showCounter?: boolean;
             mask?: string;
             /** @enum {string} */
             entry?: "comb";
@@ -14291,6 +14384,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14298,6 +14393,7 @@ export interface components {
             /** @constant */
             type: "long_text";
             maxLength?: number;
+            showCounter?: boolean;
             rows?: number;
             /** @enum {string} */
             appearance?: "outline" | "filled";
@@ -14347,6 +14443,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14401,6 +14499,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14452,6 +14552,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14499,6 +14601,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14549,6 +14653,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14600,6 +14706,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14647,6 +14755,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14694,6 +14804,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14741,6 +14853,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14792,6 +14906,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14844,6 +14960,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14894,6 +15012,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14943,6 +15063,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -14993,6 +15115,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15054,6 +15178,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15104,6 +15230,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15151,6 +15279,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15198,6 +15328,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15245,6 +15377,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15293,6 +15427,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15341,6 +15477,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -15388,17 +15526,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "single_choice";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15408,17 +15548,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             /** @enum {string} */
             layout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
@@ -15488,21 +15628,12 @@ export interface components {
              */
             mode: "selected" | "unselected";
         };
-        Zod__schema214: {
-            /** @constant */
-            kind: "attribute";
-            name: string;
-        } | {
-            /** @constant */
-            kind: "url";
-            url: string;
-            path?: string;
-            map?: {
-                id?: string;
-                label?: string;
-                imageUrl?: string;
-                imageUrlDark?: string;
-            };
+        Zod__schema214: number | {
+            base?: number;
+            sm?: number;
+            lg?: number;
+            mobile?: number;
+            desktop?: number;
         };
         Zod__schema215: string[];
         Zod__schema217: {
@@ -15553,17 +15684,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "multiple_choice";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15573,17 +15706,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             /** @enum {string} */
             layout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
@@ -15630,17 +15763,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "dropdown";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15650,17 +15785,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             searchable?: boolean;
         };
         FieldMultiSelect: {
@@ -15703,17 +15838,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "multi_select";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15723,17 +15860,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             searchable?: boolean;
         };
         FieldImageChoice: {
@@ -15776,17 +15913,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "image_choice";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15796,17 +15935,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             multiple?: boolean;
             /** @enum {string} */
             imageAspect?: "square" | "portrait" | "landscape" | "auto";
@@ -15857,17 +15996,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "icon_choice";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15877,17 +16018,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             multiple?: boolean;
         };
         FieldRanking: {
@@ -15930,17 +16071,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "ranking";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -15950,17 +16093,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
         };
         FieldMatrix: {
             id: string;
@@ -16002,14 +16145,16 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "matrix";
-            rows: components["schemas"]["Zod__schema195"][];
-            columns: components["schemas"]["Zod__schema195"][];
+            rows: components["schemas"]["Zod__schema197"][];
+            columns: components["schemas"]["Zod__schema197"][];
             multiple?: boolean;
             requireAllRows?: boolean;
             uniquePerColumn?: boolean;
@@ -16061,13 +16206,15 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "likert";
-            statements: components["schemas"]["Zod__schema195"][];
+            statements: components["schemas"]["Zod__schema197"][];
             scale?: string[];
         };
         FieldYesNo: {
@@ -16110,6 +16257,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16157,6 +16306,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16205,6 +16356,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16260,6 +16413,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16317,6 +16472,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16370,6 +16527,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16422,6 +16581,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16473,6 +16634,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16520,6 +16683,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16571,6 +16736,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16625,6 +16792,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16636,6 +16805,13 @@ export interface components {
             /** @default 10 */
             maxSizeMb: number;
             accept?: string[];
+            uploadTo?: string;
+            imageLimits?: {
+                minWidth?: number;
+                minHeight?: number;
+                maxWidth?: number;
+                maxHeight?: number;
+            };
             /** @enum {string} */
             appearance?: "dropzone" | "pill";
             /** @enum {string} */
@@ -16695,17 +16871,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "product";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -16715,17 +16893,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
             multiple?: boolean;
             withQuantity?: boolean;
             /** @enum {string} */
@@ -16779,6 +16957,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16829,6 +17009,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16884,6 +17066,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16941,6 +17125,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -16988,6 +17174,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17038,6 +17226,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17091,6 +17281,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17146,6 +17338,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17198,6 +17392,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17246,6 +17442,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17293,6 +17491,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17366,6 +17566,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17426,6 +17628,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17473,6 +17677,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17521,6 +17727,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17582,6 +17790,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17635,6 +17845,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17682,6 +17894,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17739,6 +17953,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17791,6 +18007,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17840,6 +18058,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17888,6 +18108,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17942,6 +18164,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -17994,6 +18218,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -18044,6 +18270,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -18094,17 +18322,19 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "maxdiff";
-            choices: components["schemas"]["Zod__schema194"];
+            choices: components["schemas"]["Zod__schema196"];
             listId?: string;
             currency?: string;
             randomize?: boolean;
-            preselect?: components["schemas"]["Zod__schema203"];
+            preselect?: components["schemas"]["Zod__schema205"];
             keepLetters?: boolean;
             hideHint?: boolean;
             hint?: boolean;
@@ -18114,17 +18344,17 @@ export interface components {
             choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles";
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema212"];
+            columns?: components["schemas"]["Zod__schema214"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema217"];
-            choicesSource?: components["schemas"]["Zod__schema218"];
-            choiceOrder?: components["schemas"]["Zod__schema219"];
-            choiceFilter?: components["schemas"]["Zod__schema221"];
+            carryFrom?: components["schemas"]["Zod__schema219"];
+            choicesSource?: components["schemas"]["Zod__schema220"];
+            choiceOrder?: components["schemas"]["Zod__schema221"];
+            choiceFilter?: components["schemas"]["Zod__schema223"];
         };
         FieldIdCheck: {
             id: string;
@@ -18166,6 +18396,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -18219,20 +18451,22 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
             uniqueMessage?: string;
             /** @constant */
             type: "app_action";
-            stackBelow?: components["schemas"]["Zod__schema288"];
+            stackBelow?: components["schemas"]["Zod__schema292"];
             /** @enum {string} */
             stackedButtons?: "row" | "column";
             /** @enum {string} */
             buttonsAlign?: "end" | "start" | "stretch";
             action: string;
             params?: {
-                [key: string]: components["schemas"]["Zod__schema291"];
+                [key: string]: components["schemas"]["Zod__schema295"];
             };
             doneLabel?: string;
             /** @enum {string} */
@@ -18302,6 +18536,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -18355,6 +18591,8 @@ export interface components {
             personalize?: components["schemas"]["Zod__schema161"];
             validateVia?: components["schemas"]["Zod__schema162"];
             lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
             hideLabel?: boolean;
             adminLabel?: string;
             unique?: boolean;
@@ -18383,197 +18621,7 @@ export interface components {
             minWatchPct?: number;
             alt?: string;
         };
-        Zod__schema292: {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "hero";
-            heading: string;
-            body?: string;
-            imageUrl?: string;
-            imageAlt?: string;
-            ctaLabel?: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "text";
-            heading?: string;
-            body: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "image";
-            url: string;
-            /** @default  */
-            alt: string;
-            caption?: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "testimonial";
-            quote: string;
-            author: string;
-            role?: string;
-            avatarUrl?: string;
-            more?: {
-                quote: string;
-                author: string;
-                role?: string;
-                avatarUrl?: string;
-            }[];
-            /** @default 6 */
-            intervalSec: number;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "stat";
-            value: string;
-            label: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "logos";
-            heading?: string;
-            logos: {
-                url: string;
-                alt: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "guarantee";
-            icon?: string;
-            text: string;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "faq";
-            heading?: string;
-            items: {
-                q: string;
-                a: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "footer";
-            text?: string;
-            /** @default [] */
-            links: {
-                label: string;
-                url: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "banner";
-            text: string;
-            linkLabel?: string;
-            linkUrl?: string;
-            /**
-             * @default brand
-             * @enum {string}
-             */
-            tone: "brand" | "info" | "success" | "warning" | "danger" | "dark";
-            /** @enum {string} */
-            align?: "left" | "center";
-            sticky?: boolean;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "social";
-            heading?: string;
-            links: {
-                /** @enum {string} */
-                network: "x" | "linkedin" | "facebook" | "instagram" | "youtube" | "tiktok" | "github" | "website" | "email";
-                url: string;
-                label?: string;
-            }[];
-            /** @enum {string} */
-            align?: "left" | "center";
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "embed";
-            /** @default Embedded content */
-            title: string;
-            html: string;
-            /** @default 300 */
-            height: number;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "oembed";
-            /** @default Embedded content */
-            title: string;
-            url: string;
-            /** @default 360 */
-            height: number;
-        };
+        Zod__schema292: number | false;
         Zod__schema316: {
             /** @enum {string} */
             style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none";
@@ -19006,7 +19054,7 @@ export interface components {
             schemaVersion: 1;
             title: string;
             description?: string;
-            fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"] | {
+            fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldList"] | components["schemas"]["FieldHostStep"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"] | {
                 id: string;
                 /** @default  */
                 label: string;
@@ -19046,13 +19094,15 @@ export interface components {
                 personalize?: components["schemas"]["Zod__schema161"];
                 validateVia?: components["schemas"]["Zod__schema162"];
                 lookup?: components["schemas"]["Zod__schema163"];
+                validateUrl?: string;
+                validateTimeoutMs?: number;
                 hideLabel?: boolean;
                 adminLabel?: string;
                 unique?: boolean;
                 uniqueMessage?: string;
                 /** @constant */
                 type: "repeating_group";
-                fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"])[];
+                fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldList"] | components["schemas"]["FieldHostStep"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"])[];
                 minItems?: number;
                 maxItems?: number;
                 asTable?: boolean;
@@ -19168,8 +19218,8 @@ export interface components {
                     icon?: string;
                     text?: string;
                 }[];
-                header?: components["schemas"]["Zod__schema303"][];
-                footer?: components["schemas"]["Zod__schema303"][];
+                header?: components["schemas"]["Zod__schema307"][];
+                footer?: components["schemas"]["Zod__schema307"][];
                 idleHint?: {
                     afterSeconds: number;
                     text: string;
@@ -19407,8 +19457,8 @@ export interface components {
             settings?: {
                 componentOrigins?: string[];
                 mediaOrigins?: string[];
-                progress?: components["schemas"]["Zod__schema336"];
-                stepper?: components["schemas"]["Zod__schema336"];
+                progress?: components["schemas"]["Zod__schema340"];
+                stepper?: components["schemas"]["Zod__schema340"];
                 /**
                  * @default standard
                  * @enum {string}
@@ -19425,8 +19475,8 @@ export interface components {
                 requiredLegend?: boolean;
                 /** @default true */
                 savePartials: boolean;
-                onSkip?: components["schemas"]["Zod__schema339"];
-                onExitIntent?: components["schemas"]["Zod__schema339"];
+                onSkip?: components["schemas"]["Zod__schema343"];
+                onExitIntent?: components["schemas"]["Zod__schema343"];
                 resumeUrlTemplate?: string;
                 abandonReminder?: {
                     /** @default false */
@@ -19591,14 +19641,14 @@ export interface components {
                     style?: components["schemas"]["ZodPartStyle"];
                 }[];
                 regions?: {
-                    "top-left"?: components["schemas"]["Zod__schema346"];
-                    "top-center"?: components["schemas"]["Zod__schema346"];
-                    "top-right"?: components["schemas"]["Zod__schema346"];
-                    "bottom-left"?: components["schemas"]["Zod__schema346"];
-                    "bottom-center"?: components["schemas"]["Zod__schema346"];
-                    "bottom-right"?: components["schemas"]["Zod__schema346"];
-                    "after-actions"?: components["schemas"]["Zod__schema346"];
-                    "before-title"?: components["schemas"]["Zod__schema346"];
+                    "top-left"?: components["schemas"]["Zod__schema350"];
+                    "top-center"?: components["schemas"]["Zod__schema350"];
+                    "top-right"?: components["schemas"]["Zod__schema350"];
+                    "bottom-left"?: components["schemas"]["Zod__schema350"];
+                    "bottom-center"?: components["schemas"]["Zod__schema350"];
+                    "bottom-right"?: components["schemas"]["Zod__schema350"];
+                    "after-actions"?: components["schemas"]["Zod__schema350"];
+                    "before-title"?: components["schemas"]["Zod__schema350"];
                 };
                 constraints?: {
                     item: string;
@@ -19778,8 +19828,8 @@ export interface components {
                     };
                     radius?: number;
                 };
-                siteHeader?: components["schemas"]["Zod__schema359"];
-                siteFooter?: components["schemas"]["Zod__schema359"];
+                siteHeader?: components["schemas"]["Zod__schema363"];
+                siteFooter?: components["schemas"]["Zod__schema363"];
                 header?: {
                     /**
                      * @default banner
@@ -19816,7 +19866,7 @@ export interface components {
                     /** @default 80 */
                     warnAtPercent: number;
                 };
-                blocks?: components["schemas"]["Zod__schema303"][];
+                blocks?: components["schemas"]["Zod__schema307"][];
                 externalStorage?: {
                     enabled: boolean;
                 };
@@ -19846,8 +19896,8 @@ export interface components {
                         maxMb: number;
                     };
                     emailDesign?: {
-                        owner?: components["schemas"]["Zod__schema372"];
-                        respondent?: components["schemas"]["Zod__schema372"];
+                        owner?: components["schemas"]["Zod__schema376"];
+                        respondent?: components["schemas"]["Zod__schema376"];
                     };
                     respondentReceipt?: {
                         emailFieldId: string;
@@ -19881,6 +19931,12 @@ export interface components {
                     fieldIds: string[];
                 };
                 embedOrigins?: string[];
+                pasteToFill?: boolean | {
+                    label?: string;
+                    hint?: string;
+                    button?: string;
+                    invalid?: string;
+                };
                 respondentEdit?: {
                     /** @default false */
                     enabled: boolean;
@@ -19949,12 +20005,12 @@ export interface components {
                         accentBackground?: string;
                         ring?: string;
                     };
-                    background?: components["schemas"]["Zod__schema385"];
+                    background?: components["schemas"]["Zod__schema389"];
                     /** Format: uri */
                     logoUrl?: string;
                     /** @enum {string} */
                     buttonStyle?: "solid" | "outline" | "pill";
-                    parts?: components["schemas"]["Zod__schema396"];
+                    parts?: components["schemas"]["Zod__schema400"];
                 };
             }[];
             layoutRules?: {
@@ -20002,8 +20058,8 @@ export interface components {
                         color?: string;
                         track?: string;
                     };
-                    parts?: components["schemas"]["Zod__schema396"];
-                    tokens?: components["schemas"]["Zod__schema415"];
+                    parts?: components["schemas"]["Zod__schema400"];
+                    tokens?: components["schemas"]["Zod__schema419"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -20052,7 +20108,7 @@ export interface components {
                  */
                 colorScheme: "light" | "dark" | "auto";
                 customCss?: string;
-                background?: components["schemas"]["Zod__schema385"];
+                background?: components["schemas"]["Zod__schema389"];
                 /**
                  * @default left
                  * @enum {string}
@@ -20132,9 +20188,9 @@ export interface components {
                     position?: "right" | "left" | "center";
                     joined?: boolean;
                 };
-                progress?: components["schemas"]["Zod__schema336"];
+                progress?: components["schemas"]["Zod__schema340"];
                 actionRows?: {
-                    stackBelow?: components["schemas"]["Zod__schema288"];
+                    stackBelow?: components["schemas"]["Zod__schema292"];
                     /** @enum {string} */
                     stackedButtons?: "row" | "column";
                     /** @enum {string} */
@@ -20193,8 +20249,8 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema415"];
-                parts?: components["schemas"]["Zod__schema396"];
+                tokens?: components["schemas"]["Zod__schema419"];
+                parts?: components["schemas"]["Zod__schema400"];
             };
         };
         /** @description Experiment config, generated from the server schema. Unknown keys (also inside metrics and guardrails) are dropped, or answered with 422 unknown_key naming the allowed keys under `FormFlow-Strict: true`. */
@@ -20264,7 +20320,7 @@ export interface components {
              *       "rules": []
              *     }
              */
-            targeting: components["schemas"]["Zod__schema444"];
+            targeting: components["schemas"]["Zod__schema448"];
             /** @default {} */
             schedule: {
                 startAt?: number;
@@ -20345,7 +20401,7 @@ export interface components {
                             /** @enum {string} */
                             alignment?: "left" | "center";
                         };
-                        blocks?: components["schemas"]["Zod__schema303"][];
+                        blocks?: components["schemas"]["Zod__schema307"][];
                         question?: {
                             fieldId: string;
                             label?: string;
@@ -20360,7 +20416,7 @@ export interface components {
                         params?: {
                             fieldId: string;
                             values: {
-                                [key: string]: components["schemas"]["Zod__schema291"];
+                                [key: string]: components["schemas"]["Zod__schema295"];
                             };
                         };
                     };
@@ -20375,7 +20431,7 @@ export interface components {
             /** @default [] */
             policy: {
                 label: string;
-                targeting: components["schemas"]["Zod__schema444"];
+                targeting: components["schemas"]["Zod__schema448"];
                 variantId: string;
             }[];
         };
@@ -21173,7 +21229,7 @@ export interface components {
             schemaVersion: 1;
             title?: string;
             description?: string;
-            fields?: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"] | {
+            fields?: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldList"] | components["schemas"]["FieldHostStep"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"] | {
                 id: string;
                 /** @default  */
                 label: string;
@@ -21213,13 +21269,15 @@ export interface components {
                 personalize?: components["schemas"]["Zod__schema161"];
                 validateVia?: components["schemas"]["Zod__schema162"];
                 lookup?: components["schemas"]["Zod__schema163"];
+                validateUrl?: string;
+                validateTimeoutMs?: number;
                 hideLabel?: boolean;
                 adminLabel?: string;
                 unique?: boolean;
                 uniqueMessage?: string;
                 /** @constant */
                 type: "repeating_group";
-                fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"])[];
+                fields: (components["schemas"]["FieldShortText"] | components["schemas"]["FieldLongText"] | components["schemas"]["FieldEmail"] | components["schemas"]["FieldPhone"] | components["schemas"]["FieldUrl"] | components["schemas"]["FieldName"] | components["schemas"]["FieldAddress"] | components["schemas"]["FieldCompany"] | components["schemas"]["FieldJobTitle"] | components["schemas"]["FieldSecret"] | components["schemas"]["FieldInteger"] | components["schemas"]["FieldDecimal"] | components["schemas"]["FieldCurrency"] | components["schemas"]["FieldPercentage"] | components["schemas"]["FieldNumberRange"] | components["schemas"]["FieldDate"] | components["schemas"]["FieldTime"] | components["schemas"]["FieldDatetime"] | components["schemas"]["FieldDuration"] | components["schemas"]["FieldCountry"] | components["schemas"]["FieldRegion"] | components["schemas"]["FieldPostalCode"] | components["schemas"]["FieldTimezone"] | components["schemas"]["FieldSingleChoice"] | components["schemas"]["FieldMultipleChoice"] | components["schemas"]["FieldDropdown"] | components["schemas"]["FieldMultiSelect"] | components["schemas"]["FieldImageChoice"] | components["schemas"]["FieldIconChoice"] | components["schemas"]["FieldRanking"] | components["schemas"]["FieldMatrix"] | components["schemas"]["FieldLikert"] | components["schemas"]["FieldYesNo"] | components["schemas"]["FieldToggle"] | components["schemas"]["FieldStarRating"] | components["schemas"]["FieldRating"] | components["schemas"]["FieldNps"] | components["schemas"]["FieldEmojiRating"] | components["schemas"]["FieldSlider"] | components["schemas"]["FieldCsat"] | components["schemas"]["FieldCes"] | components["schemas"]["FieldOpinionScale"] | components["schemas"]["FieldFileUpload"] | components["schemas"]["FieldProduct"] | components["schemas"]["FieldQuantity"] | components["schemas"]["FieldCoupon"] | components["schemas"]["FieldPayment"] | components["schemas"]["FieldOrderSummary"] | components["schemas"]["FieldDonation"] | components["schemas"]["FieldHidden"] | components["schemas"]["FieldCalculated"] | components["schemas"]["FieldConsent"] | components["schemas"]["FieldLegal"] | components["schemas"]["FieldSignature"] | components["schemas"]["FieldAppointment"] | components["schemas"]["FieldLocation"] | components["schemas"]["FieldBarcode"] | components["schemas"]["FieldStatement"] | components["schemas"]["FieldAiFollowup"] | components["schemas"]["FieldAiInterview"] | components["schemas"]["FieldDivider"] | components["schemas"]["FieldFillBlank"] | components["schemas"]["FieldList"] | components["schemas"]["FieldHostStep"] | components["schemas"]["FieldMultiText"] | components["schemas"]["FieldColor"] | components["schemas"]["FieldContact"] | components["schemas"]["FieldPerson"] | components["schemas"]["FieldDateRange"] | components["schemas"]["FieldDrawImage"] | components["schemas"]["FieldClickMap"] | components["schemas"]["FieldMaxdiff"] | components["schemas"]["FieldIdCheck"] | components["schemas"]["FieldAppAction"] | components["schemas"]["FieldCustom"] | components["schemas"]["FieldMedia"])[];
                 minItems?: number;
                 maxItems?: number;
                 asTable?: boolean;
@@ -21335,8 +21393,8 @@ export interface components {
                     icon?: string;
                     text?: string;
                 }[];
-                header?: components["schemas"]["Zod__schema303"][];
-                footer?: components["schemas"]["Zod__schema303"][];
+                header?: components["schemas"]["Zod__schema307"][];
+                footer?: components["schemas"]["Zod__schema307"][];
                 idleHint?: {
                     afterSeconds: number;
                     text: string;
@@ -21574,8 +21632,8 @@ export interface components {
             settings?: {
                 componentOrigins?: string[];
                 mediaOrigins?: string[];
-                progress?: components["schemas"]["Zod__schema336"];
-                stepper?: components["schemas"]["Zod__schema336"];
+                progress?: components["schemas"]["Zod__schema340"];
+                stepper?: components["schemas"]["Zod__schema340"];
                 /**
                  * @default standard
                  * @enum {string}
@@ -21592,8 +21650,8 @@ export interface components {
                 requiredLegend?: boolean;
                 /** @default true */
                 savePartials: boolean;
-                onSkip?: components["schemas"]["Zod__schema339"];
-                onExitIntent?: components["schemas"]["Zod__schema339"];
+                onSkip?: components["schemas"]["Zod__schema343"];
+                onExitIntent?: components["schemas"]["Zod__schema343"];
                 resumeUrlTemplate?: string;
                 abandonReminder?: {
                     /** @default false */
@@ -21758,14 +21816,14 @@ export interface components {
                     style?: components["schemas"]["ZodPartStyle"];
                 }[];
                 regions?: {
-                    "top-left"?: components["schemas"]["Zod__schema346"];
-                    "top-center"?: components["schemas"]["Zod__schema346"];
-                    "top-right"?: components["schemas"]["Zod__schema346"];
-                    "bottom-left"?: components["schemas"]["Zod__schema346"];
-                    "bottom-center"?: components["schemas"]["Zod__schema346"];
-                    "bottom-right"?: components["schemas"]["Zod__schema346"];
-                    "after-actions"?: components["schemas"]["Zod__schema346"];
-                    "before-title"?: components["schemas"]["Zod__schema346"];
+                    "top-left"?: components["schemas"]["Zod__schema350"];
+                    "top-center"?: components["schemas"]["Zod__schema350"];
+                    "top-right"?: components["schemas"]["Zod__schema350"];
+                    "bottom-left"?: components["schemas"]["Zod__schema350"];
+                    "bottom-center"?: components["schemas"]["Zod__schema350"];
+                    "bottom-right"?: components["schemas"]["Zod__schema350"];
+                    "after-actions"?: components["schemas"]["Zod__schema350"];
+                    "before-title"?: components["schemas"]["Zod__schema350"];
                 };
                 constraints?: {
                     item: string;
@@ -21945,8 +22003,8 @@ export interface components {
                     };
                     radius?: number;
                 };
-                siteHeader?: components["schemas"]["Zod__schema359"];
-                siteFooter?: components["schemas"]["Zod__schema359"];
+                siteHeader?: components["schemas"]["Zod__schema363"];
+                siteFooter?: components["schemas"]["Zod__schema363"];
                 header?: {
                     /**
                      * @default banner
@@ -21983,7 +22041,7 @@ export interface components {
                     /** @default 80 */
                     warnAtPercent: number;
                 };
-                blocks?: components["schemas"]["Zod__schema303"][];
+                blocks?: components["schemas"]["Zod__schema307"][];
                 externalStorage?: {
                     enabled: boolean;
                 };
@@ -22013,8 +22071,8 @@ export interface components {
                         maxMb: number;
                     };
                     emailDesign?: {
-                        owner?: components["schemas"]["Zod__schema372"];
-                        respondent?: components["schemas"]["Zod__schema372"];
+                        owner?: components["schemas"]["Zod__schema376"];
+                        respondent?: components["schemas"]["Zod__schema376"];
                     };
                     respondentReceipt?: {
                         emailFieldId: string;
@@ -22048,6 +22106,12 @@ export interface components {
                     fieldIds: string[];
                 };
                 embedOrigins?: string[];
+                pasteToFill?: boolean | {
+                    label?: string;
+                    hint?: string;
+                    button?: string;
+                    invalid?: string;
+                };
                 respondentEdit?: {
                     /** @default false */
                     enabled: boolean;
@@ -22116,12 +22180,12 @@ export interface components {
                         accentBackground?: string;
                         ring?: string;
                     };
-                    background?: components["schemas"]["Zod__schema385"];
+                    background?: components["schemas"]["Zod__schema389"];
                     /** Format: uri */
                     logoUrl?: string;
                     /** @enum {string} */
                     buttonStyle?: "solid" | "outline" | "pill";
-                    parts?: components["schemas"]["Zod__schema396"];
+                    parts?: components["schemas"]["Zod__schema400"];
                 };
             }[];
             layoutRules?: {
@@ -22169,8 +22233,8 @@ export interface components {
                         color?: string;
                         track?: string;
                     };
-                    parts?: components["schemas"]["Zod__schema396"];
-                    tokens?: components["schemas"]["Zod__schema415"];
+                    parts?: components["schemas"]["Zod__schema400"];
+                    tokens?: components["schemas"]["Zod__schema419"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -22219,7 +22283,7 @@ export interface components {
                  */
                 colorScheme: "light" | "dark" | "auto";
                 customCss?: string;
-                background?: components["schemas"]["Zod__schema385"];
+                background?: components["schemas"]["Zod__schema389"];
                 /**
                  * @default left
                  * @enum {string}
@@ -22299,9 +22363,9 @@ export interface components {
                     position?: "right" | "left" | "center";
                     joined?: boolean;
                 };
-                progress?: components["schemas"]["Zod__schema336"];
+                progress?: components["schemas"]["Zod__schema340"];
                 actionRows?: {
-                    stackBelow?: components["schemas"]["Zod__schema288"];
+                    stackBelow?: components["schemas"]["Zod__schema292"];
                     /** @enum {string} */
                     stackedButtons?: "row" | "column";
                     /** @enum {string} */
@@ -22360,8 +22424,8 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema415"];
-                parts?: components["schemas"]["Zod__schema396"];
+                tokens?: components["schemas"]["Zod__schema419"];
+                parts?: components["schemas"]["Zod__schema400"];
             };
         };
         Zod__schema20: {
@@ -22865,7 +22929,14 @@ export interface components {
                 imageUrlDark?: string;
             };
         };
-        Zod__schema219: string[];
+        Zod__schema219: {
+            fieldId: string;
+            /**
+             * @default selected
+             * @enum {string}
+             */
+            mode: "selected" | "unselected";
+        };
         Zod__schema221: string[];
         Zod__schema288: number | false;
         Zod__schema291: string | number | boolean | null | unknown[] | {
@@ -23423,6 +23494,791 @@ export interface components {
                 op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "contains" | "exists" | "vgte" | "vlt";
                 value?: string | number | boolean | (string | number)[];
             }[];
+        };
+        Zod__schema196: components["schemas"]["Zod__schema197"][];
+        Zod__schema197: {
+            id: string;
+            label: string;
+            width?: number;
+            noWrap?: boolean;
+            span?: number;
+            marginTop?: number;
+            marginLeft?: number;
+            height?: number;
+            description?: string;
+            value?: string;
+            /** Format: uri */
+            imageUrl?: string;
+            /** Format: uri */
+            imageUrlDark?: string;
+            key?: string;
+            icon?: string;
+            points?: {
+                [key: string]: number;
+            };
+            correct?: boolean;
+            price?: string;
+            variants?: {
+                id: string;
+                label: string;
+                price?: string;
+            }[];
+            optionGroups?: {
+                id: string;
+                label: string;
+                choices: {
+                    id: string;
+                    label: string;
+                    priceDelta?: string;
+                }[];
+            }[];
+            free?: boolean;
+            response?: string;
+            visibleWhen?: components["schemas"]["Zod__schema20"];
+            required?: boolean;
+            stock?: number;
+        };
+        Zod__schema205: {
+            attr: string;
+            from?: string;
+            badge?: string;
+        };
+        Zod__schema220: {
+            /** @constant */
+            kind: "attribute";
+            name: string;
+        } | {
+            /** @constant */
+            kind: "url";
+            url: string;
+            path?: string;
+            map?: {
+                id?: string;
+                label?: string;
+                imageUrl?: string;
+                imageUrlDark?: string;
+            };
+        };
+        Zod__schema223: string[];
+        FieldList: {
+            id: string;
+            /** @default  */
+            label: string;
+            description?: string;
+            helpText?: string;
+            placeholder?: string;
+            /** @default false */
+            required: boolean;
+            readOnly?: boolean;
+            disabled?: boolean;
+            hidden?: boolean;
+            defaultValue?: unknown;
+            validations?: components["schemas"]["Zod__schema16"];
+            visibleWhen?: components["schemas"]["Zod__schema20"];
+            errorMessage?: string;
+            ariaLabel?: string;
+            explanation?: string;
+            sensitive?: boolean;
+            skippableLabel?: string;
+            integrationKey?: string;
+            trackAnalytics?: boolean;
+            media?: components["schemas"]["Zod__schema30"];
+            buttonLabel?: string;
+            autoAdvance?: boolean;
+            copyBy?: components["schemas"]["Zod__schema35"];
+            /** @enum {string} */
+            width?: "full" | "half" | "third" | "quarter" | "two-thirds" | "three-quarters";
+            style?: components["schemas"]["Zod__schema40"];
+            placeholders?: components["schemas"]["Zod__schema150"];
+            simple?: components["schemas"]["Zod__schema152"];
+            confidence?: components["schemas"]["Zod__schema153"];
+            canvas?: components["schemas"]["Zod__schema154"];
+            sticky?: boolean;
+            icon?: string;
+            skipIfKnown?: components["schemas"]["Zod__schema157"];
+            classify?: components["schemas"]["Zod__schema158"];
+            personalize?: components["schemas"]["Zod__schema161"];
+            validateVia?: components["schemas"]["Zod__schema162"];
+            lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
+            hideLabel?: boolean;
+            adminLabel?: string;
+            unique?: boolean;
+            uniqueMessage?: string;
+            /** @constant */
+            type: "list";
+            minItems?: number;
+            /** @default 10 */
+            maxItems: number;
+            /** @default 200 */
+            maxLength: number;
+            addLabel?: string;
+        };
+        FieldHostStep: {
+            id: string;
+            /** @default  */
+            label: string;
+            description?: string;
+            helpText?: string;
+            placeholder?: string;
+            /** @default true */
+            required: boolean;
+            readOnly?: boolean;
+            disabled?: boolean;
+            hidden?: boolean;
+            defaultValue?: unknown;
+            validations?: components["schemas"]["Zod__schema16"];
+            visibleWhen?: components["schemas"]["Zod__schema20"];
+            errorMessage?: string;
+            ariaLabel?: string;
+            explanation?: string;
+            sensitive?: boolean;
+            skippableLabel?: string;
+            integrationKey?: string;
+            trackAnalytics?: boolean;
+            media?: components["schemas"]["Zod__schema30"];
+            buttonLabel?: string;
+            autoAdvance?: boolean;
+            copyBy?: components["schemas"]["Zod__schema35"];
+            /** @enum {string} */
+            width?: "full" | "half" | "third" | "quarter" | "two-thirds" | "three-quarters";
+            style?: components["schemas"]["Zod__schema40"];
+            placeholders?: components["schemas"]["Zod__schema150"];
+            simple?: components["schemas"]["Zod__schema152"];
+            confidence?: components["schemas"]["Zod__schema153"];
+            canvas?: components["schemas"]["Zod__schema154"];
+            sticky?: boolean;
+            icon?: string;
+            skipIfKnown?: components["schemas"]["Zod__schema157"];
+            classify?: components["schemas"]["Zod__schema158"];
+            personalize?: components["schemas"]["Zod__schema161"];
+            validateVia?: components["schemas"]["Zod__schema162"];
+            lookup?: components["schemas"]["Zod__schema163"];
+            validateUrl?: string;
+            validateTimeoutMs?: number;
+            hideLabel?: boolean;
+            adminLabel?: string;
+            unique?: boolean;
+            uniqueMessage?: string;
+            /** @constant */
+            type: "host_step";
+            waitingText?: string;
+            height?: number;
+        };
+        Zod__schema295: string | number | boolean | null | unknown[] | {
+            [key: string]: unknown;
+        };
+        Zod__schema307: {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "hero";
+            heading: string;
+            body?: string;
+            imageUrl?: string;
+            imageAlt?: string;
+            ctaLabel?: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "text";
+            heading?: string;
+            body: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "image";
+            url: string;
+            /** @default  */
+            alt: string;
+            caption?: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "testimonial";
+            quote: string;
+            author: string;
+            role?: string;
+            avatarUrl?: string;
+            more?: {
+                quote: string;
+                author: string;
+                role?: string;
+                avatarUrl?: string;
+            }[];
+            /** @default 6 */
+            intervalSec: number;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "stat";
+            value: string;
+            label: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "logos";
+            heading?: string;
+            logos: {
+                url?: string;
+                alt: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "guarantee";
+            icon?: string;
+            text: string;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "faq";
+            heading?: string;
+            items: {
+                q: string;
+                a: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "footer";
+            text?: string;
+            /** @default [] */
+            links: {
+                label: string;
+                url: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "banner";
+            text: string;
+            linkLabel?: string;
+            linkUrl?: string;
+            /**
+             * @default brand
+             * @enum {string}
+             */
+            tone: "brand" | "info" | "success" | "warning" | "danger" | "dark";
+            /** @enum {string} */
+            align?: "left" | "center";
+            sticky?: boolean;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "social";
+            heading?: string;
+            links: {
+                /** @enum {string} */
+                network: "x" | "linkedin" | "facebook" | "instagram" | "youtube" | "tiktok" | "github" | "website" | "email";
+                url: string;
+                label?: string;
+            }[];
+            /** @enum {string} */
+            align?: "left" | "center";
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "embed";
+            /** @default Embedded content */
+            title: string;
+            html: string;
+            /** @default 300 */
+            height: number;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "oembed";
+            /** @default Embedded content */
+            title: string;
+            url: string;
+            /** @default 360 */
+            height: number;
+        };
+        Zod__schema340: {
+            /** @enum {string} */
+            style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none";
+            thickness?: number;
+            color?: string;
+            track?: string;
+            /** @enum {string} */
+            segments?: "section" | "stage" | "step";
+            count?: number;
+            /** @enum {string} */
+            labels?: "section.title" | "none";
+            /** @enum {string} */
+            clickable?: "visited" | "none";
+            footerNote?: string | false;
+            /** @enum {string} */
+            footerPlacement?: "below" | "right" | "none";
+            labelMinWidth?: number;
+            /** @enum {string} */
+            layout?: "inline" | "bar";
+            compactBelow?: number;
+            preCompleted?: {
+                label: string;
+            }[];
+            /** @enum {string} */
+            display?: "steps" | "percent" | "bar";
+            countHidden?: boolean;
+            minutesLeft?: boolean;
+        };
+        Zod__schema343: {
+            survey?: {
+                fieldId: string;
+                question?: string;
+                /**
+                 * @default [
+                 *       {
+                 *         "id": "later",
+                 *         "label": "Maybe later"
+                 *       },
+                 *       {
+                 *         "id": "not_now",
+                 *         "label": "Not right now"
+                 *       },
+                 *       {
+                 *         "id": "unsure",
+                 *         "label": "I'm not sure yet"
+                 *       },
+                 *       {
+                 *         "id": "other",
+                 *         "label": "Something else"
+                 *       }
+                 *     ]
+                 */
+                choices: {
+                    id: string;
+                    label: string;
+                }[];
+            };
+            /** @default [] */
+            offers: {
+                label: string;
+                /** @enum {string} */
+                action: "app_action" | "url" | "remind";
+                name?: string;
+                url?: string;
+            }[];
+            /** @default true */
+            showOnce: boolean;
+            /** @constant */
+            sameAs?: "onSkip";
+        };
+        Zod__schema350: {
+            items: {
+                id: string;
+                /** @enum {string} */
+                kind: "text" | "image" | "link" | "button" | "icon" | "badge" | "progress" | "toggle" | "glyph";
+                text?: string;
+                url?: string;
+                imageUrl?: string;
+                /** @enum {string} */
+                justify?: "start" | "center" | "end";
+                imageWidth?: number;
+                imageAfter?: boolean;
+                iconSize?: number;
+                /** @enum {string} */
+                icon?: "chevron-up" | "chevron-down" | "chevron-left" | "chevron-right" | "arrow-up" | "arrow-down" | "arrow-left" | "arrow-right" | "close" | "menu" | "info" | "help" | "globe" | "search" | "home" | "check" | "plus" | "minus" | "external" | "calendar";
+                /** @enum {string} */
+                action?: "next-question" | "previous-question" | "back" | "top" | "print" | "contrast";
+                label?: string;
+                width?: number;
+                height?: number;
+                style?: components["schemas"]["ZodPartStyle"];
+            }[];
+            /** @enum {string} */
+            direction?: "row" | "column";
+            gap?: number;
+            /** @enum {string} */
+            align?: "start" | "center" | "end" | "stretch";
+            x?: number;
+            y?: number;
+            /** @enum {string} */
+            layer?: "screen" | "page";
+            width?: number;
+            full?: boolean;
+        };
+        Zod__schema363: {
+            /** @enum {string} */
+            position?: "static" | "sticky" | "fixed";
+            height?: number;
+            logoUrl?: string;
+            logoAlt?: string;
+            text?: string;
+            /** @default [] */
+            links: {
+                label: string;
+                url: string;
+                /** @enum {string} */
+                style?: "underline" | "plain" | "button" | "outline";
+                items?: {
+                    label: string;
+                    url: string;
+                }[];
+            }[];
+            /** @enum {string} */
+            align?: "left" | "center" | "right";
+            /** @enum {string} */
+            linksAlign?: "start" | "center" | "end";
+            actions?: {
+                label: string;
+                url: string;
+                /** @enum {string} */
+                style?: "button" | "outline" | "link";
+            }[];
+        };
+        Zod__schema376: {
+            accent?: string;
+            background?: string;
+            preheader?: string;
+            blocks: ({
+                /** @constant */
+                kind: "logo";
+                /** Format: uri */
+                url: string;
+                alt?: string;
+                width?: number;
+            } | {
+                /** @constant */
+                kind: "heading";
+                text: string;
+            } | {
+                /** @constant */
+                kind: "text";
+                text: string;
+            } | {
+                /** @constant */
+                kind: "answers";
+                title?: string;
+            } | {
+                /** @constant */
+                kind: "button";
+                label: string;
+                url: string;
+            } | {
+                /** @constant */
+                kind: "divider";
+            })[];
+        };
+        Zod__schema389: {
+            /** @enum {string} */
+            kind: "solid" | "gradient" | "image" | "video";
+            value: string;
+            overlayOpacity?: number;
+            blur?: number;
+            vignette?: number;
+            /** @enum {string} */
+            fit?: "cover" | "contain";
+            /** @enum {string} */
+            position?: "center" | "top" | "bottom" | "left" | "right";
+            imageOpacity?: number;
+            glow?: {
+                color: string;
+                /** @default 0 */
+                x: number;
+                /** @default 50 */
+                y: number;
+                /** @default 70 */
+                size: number;
+                opacity?: number;
+            };
+        };
+        Zod__schema400: {
+            page?: components["schemas"]["ZodPartStyle"];
+            stage?: components["schemas"]["ZodPartStyle"];
+            screen?: components["schemas"]["ZodPartStyle"];
+            card?: components["schemas"]["ZodPartStyle"];
+            fieldCard?: components["schemas"]["ZodPartStyle"];
+            header?: components["schemas"]["ZodPartStyle"];
+            hero?: components["schemas"]["ZodPartStyle"];
+            title?: components["schemas"]["ZodPartStyle"];
+            description?: components["schemas"]["ZodPartStyle"];
+            sectionTitle?: components["schemas"]["ZodPartStyle"];
+            sectionDescription?: components["schemas"]["ZodPartStyle"];
+            questionTitle?: components["schemas"]["ZodPartStyle"];
+            questionDescription?: components["schemas"]["ZodPartStyle"];
+            number?: components["schemas"]["ZodPartStyle"];
+            required?: components["schemas"]["ZodPartStyle"];
+            input?: components["schemas"]["ZodPartStyle"];
+            placeholder?: components["schemas"]["ZodPartStyle"];
+            select?: components["schemas"]["ZodPartStyle"];
+            choice?: components["schemas"]["ZodPartStyle"];
+            choiceGroup?: components["schemas"]["ZodPartStyle"];
+            choiceHint?: components["schemas"]["ZodPartStyle"];
+            choices?: components["schemas"]["ZodPartStyle"];
+            choiceSelected?: components["schemas"]["ZodPartStyle"];
+            choiceLabel?: components["schemas"]["ZodPartStyle"];
+            choiceIndicator?: components["schemas"]["ZodPartStyle"];
+            choiceImage?: components["schemas"]["ZodPartStyle"];
+            matrix?: components["schemas"]["ZodPartStyle"];
+            matrixColumnLabel?: components["schemas"]["ZodPartStyle"];
+            matrixRowLabel?: components["schemas"]["ZodPartStyle"];
+            matrixCell?: components["schemas"]["ZodPartStyle"];
+            matrixMark?: components["schemas"]["ZodPartStyle"];
+            matrixCorner?: components["schemas"]["ZodPartStyle"];
+            matrixNote?: components["schemas"]["ZodPartStyle"];
+            scaleCell?: components["schemas"]["ZodPartStyle"];
+            scaleCellSelected?: components["schemas"]["ZodPartStyle"];
+            link?: components["schemas"]["ZodPartStyle"];
+            badge?: components["schemas"]["ZodPartStyle"];
+            button?: components["schemas"]["ZodPartStyle"];
+            buttonSecondary?: components["schemas"]["ZodPartStyle"];
+            actionButton?: components["schemas"]["ZodPartStyle"];
+            actionGroup?: components["schemas"]["ZodPartStyle"];
+            actionRow?: components["schemas"]["ZodPartStyle"];
+            actionIcon?: components["schemas"]["ZodPartStyle"];
+            actionImage?: components["schemas"]["ZodPartStyle"];
+            actionTitle?: components["schemas"]["ZodPartStyle"];
+            actionDescription?: components["schemas"]["ZodPartStyle"];
+            actionSkip?: components["schemas"]["ZodPartStyle"];
+            actionButtons?: components["schemas"]["ZodPartStyle"];
+            actionRowStacked?: components["schemas"]["ZodPartStyle"];
+            actionButtonsStacked?: components["schemas"]["ZodPartStyle"];
+            actionStatus?: components["schemas"]["ZodPartStyle"];
+            actionStatusDone?: components["schemas"]["ZodPartStyle"];
+            actionStatusPending?: components["schemas"]["ZodPartStyle"];
+            actionStatusError?: components["schemas"]["ZodPartStyle"];
+            progress?: components["schemas"]["ZodPartStyle"];
+            progressTrack?: components["schemas"]["ZodPartStyle"];
+            progressStep?: components["schemas"]["ZodPartStyle"];
+            progressStepDone?: components["schemas"]["ZodPartStyle"];
+            progressStepActive?: components["schemas"]["ZodPartStyle"];
+            progressCircle?: components["schemas"]["ZodPartStyle"];
+            progressCircleDone?: components["schemas"]["ZodPartStyle"];
+            progressCircleActive?: components["schemas"]["ZodPartStyle"];
+            progressConnector?: components["schemas"]["ZodPartStyle"];
+            progressConnectorDone?: components["schemas"]["ZodPartStyle"];
+            progressFooter?: components["schemas"]["ZodPartStyle"];
+            error?: components["schemas"]["ZodPartStyle"];
+            endingTitle?: components["schemas"]["ZodPartStyle"];
+            endingDescription?: components["schemas"]["ZodPartStyle"];
+            siteHeader?: components["schemas"]["ZodPartStyle"];
+            siteFooter?: components["schemas"]["ZodPartStyle"];
+            siteLogo?: components["schemas"]["ZodPartStyle"];
+            siteLink?: components["schemas"]["ZodPartStyle"];
+            siteAction?: components["schemas"]["ZodPartStyle"];
+            brand?: components["schemas"]["ZodPartStyle"];
+            logo?: components["schemas"]["ZodPartStyle"];
+            datePick?: components["schemas"]["ZodPartStyle"];
+            comb?: components["schemas"]["ZodPartStyle"];
+            blankCaption?: components["schemas"]["ZodPartStyle"];
+            actionsNote?: components["schemas"]["ZodPartStyle"];
+            pin?: components["schemas"]["ZodPartStyle"];
+            region?: components["schemas"]["ZodPartStyle"];
+            regionItem?: components["schemas"]["ZodPartStyle"];
+            siteCaret?: components["schemas"]["ZodPartStyle"];
+            calendar?: components["schemas"]["ZodPartStyle"];
+            calendarDay?: components["schemas"]["ZodPartStyle"];
+            calendarNav?: components["schemas"]["ZodPartStyle"];
+            nav?: components["schemas"]["ZodPartStyle"];
+            navButton?: components["schemas"]["ZodPartStyle"];
+            divider?: components["schemas"]["ZodPartStyle"];
+            image?: components["schemas"]["ZodPartStyle"];
+        };
+        Zod__schema419: {
+            titleSize?: number;
+            descSize?: number;
+            answerSize?: number;
+            choiceSize?: number;
+            buttonSize?: number;
+            welcomeTitleSize?: number;
+            welcomeDescSize?: number;
+            endingTitleSize?: number;
+            endingDescSize?: number;
+            helperSize?: number;
+            numberSize?: number;
+            brandSize?: number;
+            headingLineHeight?: number;
+            bodyLineHeight?: number;
+            headingLetterSpacing?: number;
+            bodyLetterSpacing?: number;
+            titleWeight?: number;
+            welcomeTitleWeight?: number;
+            bodyWeight?: number;
+            buttonWeight?: number;
+            /** @enum {string} */
+            buttonTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            /** @enum {string} */
+            labelTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            contentMaxWidth?: number;
+            /** @enum {string} */
+            contentAlign?: "top" | "center" | "bottom";
+            contentOffsetY?: number;
+            gapQuestion?: number;
+            gapChoices?: number;
+            gapFields?: number;
+            pagePaddingX?: number;
+            pagePaddingY?: number;
+            cardPadding?: number;
+            splitMediaPct?: number;
+            inputHeight?: number;
+            inputMaxWidth?: number;
+            selectMaxWidth?: number;
+            selectRadius?: number;
+            inputPadX?: number;
+            inputPadY?: number;
+            inputBorderWidth?: number;
+            underlineThickness?: number;
+            choicePadX?: number;
+            choicePadY?: number;
+            choiceMinHeight?: number;
+            choiceBorderWidth?: number;
+            choiceRadius?: number;
+            iconStroke?: number;
+            keyBadgeSize?: number;
+            keyBadgeRadius?: number;
+            buttonHeight?: number;
+            buttonPadX?: number;
+            buttonRadius?: number;
+            buttonBorderWidth?: number;
+            /** @enum {string} */
+            buttonShadow?: "none" | "sm" | "md" | "lg";
+            welcomeMediaWidth?: number;
+            welcomeMediaWidthPct?: number;
+            welcomeMediaHeight?: number;
+            welcomeMediaRadius?: number;
+            mediaRadius?: number;
+            /** @enum {string} */
+            imageChoiceAspect?: "square" | "portrait" | "landscape" | "wide" | "auto";
+            tilePadding?: number;
+            progressThickness?: number;
+            progressSegments?: number;
+            /** @enum {string} */
+            progressPosition?: "top" | "bottom";
+            statementGlyphSize?: number;
+            /** @enum {string} */
+            statementGlyphPosition?: "top" | "gutter";
+            imageChoiceHeight?: number;
+            tileMinWidth?: number;
+            coverTitleColor?: string;
+            questionTitleColor?: string;
+            sectionTitleColor?: string;
+            requiredColor?: string;
+            coverCardColor?: string;
+            coverTextColor?: string;
+            headerRuleColor?: string;
+            headerBandColor?: string;
+            priceColor?: string;
+            endingTitleColor?: string;
+            choiceSelectedBg?: string;
+            choiceSelectedText?: string;
+            choiceSelectedOpacity?: number;
+            mobile?: {
+                titleSize?: number;
+                descSize?: number;
+                answerSize?: number;
+                choiceSize?: number;
+                buttonSize?: number;
+                welcomeTitleSize?: number;
+                welcomeDescSize?: number;
+                endingTitleSize?: number;
+                endingDescSize?: number;
+                helperSize?: number;
+                gapQuestion?: number;
+                gapChoices?: number;
+                gapFields?: number;
+                pagePaddingX?: number;
+                pagePaddingY?: number;
+                inputHeight?: number;
+                choiceMinHeight?: number;
+                buttonHeight?: number;
+            };
+        };
+        Zod__schema448: {
+            /**
+             * @default all
+             * @enum {string}
+             */
+            match: "all" | "any";
+            /** @default [] */
+            rules: {
+                attr: string;
+                /** @enum {string} */
+                op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "contains" | "exists" | "vgte" | "vlt";
+                value?: string | number | boolean | (string | number)[];
+            }[];
+        };
+        FieldStatsResult: {
+            fields: {
+                fieldId: string;
+                label: string;
+                seen: number;
+                started: number;
+                completed: number;
+                errors: number;
+                dropOffRate: number | null;
+                medianMs: number | null;
+                n: number;
+            }[];
+            /** @enum {unknown} */
+            kind: "measured" | "estimated";
+            caveats: string[];
         };
     };
     responses: {
@@ -24299,7 +25155,11 @@ export interface operations {
     };
     getSubmission: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Comma list. `choices` returns choice answers as { id, label } (a list of them for multi-select); `form` embeds the form summary. */
+                expand?: string;
+                redact?: "sensitive";
+            };
             header?: never;
             path: {
                 id: components["parameters"]["id"];
@@ -34197,6 +35057,41 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    validateFieldValue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["slug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    fieldId: string;
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The host's verdict */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            ok: boolean;
+                            message?: string;
+                        };
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     verifyContact: {
         parameters: {
             query?: never;
@@ -39735,6 +40630,71 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getWorkspaceEmbedOrigins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @description Production origins (https, not local). */
+                            embedOrigins?: string[];
+                            /** @description Development origins: the only list that accepts http and localhost. */
+                            devEmbedOrigins?: string[];
+                        };
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateWorkspaceEmbedOrigins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Production origins (https, not local). */
+                    embedOrigins?: string[];
+                    /** @description Development origins: the only list that accepts http and localhost. */
+                    devEmbedOrigins?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @description Production origins (https, not local). */
+                            embedOrigins?: string[];
+                            /** @description Development origins: the only list that accepts http and localhost. */
+                            devEmbedOrigins?: string[];
+                        };
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getWorkspaceIdentity: {
         parameters: {
             query?: never;
@@ -39781,6 +40741,8 @@ export interface operations {
                     requireSigned?: boolean;
                     /** @description https issuer URL (public host) whose Atlas session tokens prove a uid via atlas_token on decide, the public conversions route and embeds. null or empty clears it. */
                     atlasIssuer?: string | null;
+                    /** @description Return the current secret again (workspace admins; audited as identity_secret.revealed). It signs uid_sig, hiddenSignature checks, submission tokens and validateUrl calls. */
+                    reveal?: boolean;
                 };
             };
         };
@@ -39888,6 +40850,40 @@ export interface operations {
             };
         };
     };
+    getPublicFormHeight: {
+        parameters: {
+            query?: {
+                /** @description Container width in px (240 to 2000, default 720). */
+                width?: number;
+                /** @description 1 when the embed hides the title block. */
+                hideHeader?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Expected height */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            height?: number;
+                            width?: number;
+                            estimated?: boolean;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
     exposeExperimentPublic: {
         parameters: {
             query?: never;
@@ -39929,6 +40925,42 @@ export interface operations {
                             /** @enum {unknown} */
                             reason?: "not_running" | "no_expose_at" | "not_exposure_point" | "not_assigned" | "holdout" | "already_exposed";
                         };
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getFieldStats: {
+        parameters: {
+            query?: {
+                /** @description epoch ms or ISO date-time */
+                from?: number;
+                to?: number;
+                /** @description Include test-mode responses (left out by default) */
+                includeTest?: boolean;
+                /** @description hosted, embed, native, react-native, expo, ... */
+                surface?: string;
+                /** @description mobile, tablet, desktop */
+                device?: string;
+                variantId?: string;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FieldStatsResult"];
                     };
                 };
             };

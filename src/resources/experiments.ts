@@ -33,6 +33,9 @@ export type ExperimentInput = {
 export type Conversion = { uid: string; event: string; value?: number; eventId?: string; /** Count only the first time this uid reports this event. */ firstOnly?: boolean; occurredAt?: number };
 export type ConversionResult = { recorded: boolean; attributed: boolean; variantId?: string };
 
+/** Config as code: an identity helper that types an experiment's `PUT /experiments/by-entry` body. */
+export const defineExperiment = <T extends ExperimentInput & { entrySlug: string; formId?: string }>(e: T): T => e;
+
 /** A/B, multivariate and question-level experiments, downstream conversions and AI help. */
 export class ExperimentsResource {
   constructor(private readonly h: HttpClient) {}
