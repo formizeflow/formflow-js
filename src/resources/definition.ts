@@ -678,6 +678,8 @@ export type Theme = {
   choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain";
   /** Default row layout of every choice field; a field's own choiceLayout wins. */
   choiceLayout?: "hug" | "full" | "grid";
+  /** false = no A/B/C letter badges on choices (nothing else changes). settings.hotkeys: false hides them too and draws a "radio" choiceStyle as plain radios. */
+  keyHints?: boolean;
   /** Default selected mark of every choice; a field's own choiceIndicator wins. */
   choiceIndicator?: "top-right" | "left" | "none";
   /** app_action rows: stackBelow = row width in px under which the row stacks (default 480, false = never); stackedButtons = "row" (side by side, default) or "column"; buttonsAlign = button group alignment while not stacked (default "end"). */

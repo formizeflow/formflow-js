@@ -20161,6 +20161,7 @@ export interface components {
                 choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain";
                 /** @enum {string} */
                 choiceLayout?: "hug" | "full" | "grid";
+                keyHints?: boolean;
                 /** @enum {string} */
                 choiceIndicator?: "top-right" | "left" | "none";
                 art?: {
@@ -22336,6 +22337,7 @@ export interface components {
                 choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain";
                 /** @enum {string} */
                 choiceLayout?: "hug" | "full" | "grid";
+                keyHints?: boolean;
                 /** @enum {string} */
                 choiceIndicator?: "top-right" | "left" | "none";
                 art?: {
