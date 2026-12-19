@@ -8554,6 +8554,63 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "submission.abandoned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A partial response went idle for 24 hours and is still under 7 days old. Fires once per response, only for workspaces with an enabled endpoint subscribed to it (or a workflow triggered by it). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WebhookEvent"] & {
+                        data?: {
+                            submissionId: string;
+                            formId: string;
+                            versionId: string;
+                            /** @description epoch ms */
+                            startedAt: number;
+                            /** @description epoch ms of the last save */
+                            lastActivityAt: number;
+                            /** @description Last answered field */
+                            lastFieldId: string | null;
+                            answeredCount: number;
+                            /** @description Only when the host signed the uid (uid_sig verified) */
+                            uid: string | null;
+                            /** @description The host's draft key (resume_key), if the response was saved under one */
+                            resumeKey: string | null;
+                            /** @description Hosted form URL; a signed uid resumes the partial there. Null without a signed uid. */
+                            resumeUrl: string | null;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Acknowledge */
+                "2XX": {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "form.submit_failing": {
         parameters: {
             query?: never;
@@ -8695,7 +8752,7 @@ export interface components {
             };
         };
         /** @enum {unknown} */
-        EventType: "form.published" | "form.updated" | "form.archived" | "form.deleted" | "submission.created" | "submission.completed" | "submission.updated" | "submission.section_completed" | "submission.deleted" | "comment.created" | "member.added" | "member.removed" | "member.role_changed" | "payment.status_changed" | "workflow.completed" | "workflow.failed" | "experiment.started" | "experiment.paused" | "experiment.guardrail_breached" | "experiment.winner_declared" | "experiment.promoted" | "experiment.sample_reached" | "experiment.srm_detected" | "apikey.expiring" | "form.submit_failing" | "response.abandoned" | "response.skipped" | "form.submit_failed";
+        EventType: "form.published" | "form.updated" | "form.archived" | "form.deleted" | "submission.created" | "submission.completed" | "submission.updated" | "submission.section_completed" | "submission.deleted" | "comment.created" | "member.added" | "member.removed" | "member.role_changed" | "payment.status_changed" | "workflow.completed" | "workflow.failed" | "experiment.started" | "experiment.paused" | "experiment.guardrail_breached" | "experiment.winner_declared" | "experiment.promoted" | "experiment.sample_reached" | "experiment.srm_detected" | "apikey.expiring" | "form.submit_failing" | "response.abandoned" | "response.skipped" | "submission.abandoned" | "form.submit_failed";
         Experiment: {
             id?: string;
             formId?: string;
@@ -9993,6 +10050,14 @@ export interface components {
             free?: boolean;
             /** @description Reaction line shown when selected; supports piping */
             response?: string;
+            /** @description Short plain-text note under the option label */
+            help?: string;
+            /** @description Link beside the help text; opens in a new tab and never selects the option */
+            link?: {
+                label: string;
+                /** @description https URL or a site-relative path starting with / */
+                href: string;
+            };
         };
         /** @description Common properties of every field; type-specific ones are listed in GET /field-types and the formflow://field-types MCP resource. Verification, masks and recording below apply only to the types named. */
         Field: {
@@ -10499,6 +10564,8 @@ export interface components {
             expiresAt: number | null;
             /** @description CIDRs the key may be used from; null or empty means any address. */
             allowedIps: string[] | null;
+            /** @description Browser origins allowed to use the key; null or empty means any origin. */
+            embedOrigins: string[] | null;
             /** @description Epoch milliseconds; null when not set. */
             expiringNotifiedAt: number | null;
             /** @description Epoch milliseconds; null when not set. */
@@ -23501,6 +23568,11 @@ export interface components {
         Zod__schema197: {
             id: string;
             label: string;
+            help?: string;
+            link?: {
+                label: string;
+                href: string;
+            };
             width?: number;
             noWrap?: boolean;
             span?: number;
@@ -24267,6 +24339,12 @@ export interface components {
             }[];
         };
         FieldStatsResult: {
+            /** @description Present with groupBy=version */
+            groups?: {
+                /** @description Form version id, or "unknown" */
+                key: string;
+                fields: Record<string, never>[];
+            }[];
             fields: {
                 fieldId: string;
                 label: string;
@@ -25550,6 +25628,8 @@ export interface operations {
                     expiresAt?: number;
                     /** @description CIDRs or addresses the key may be used from (max 50). Omit for any address. */
                     allowedIps?: string[];
+                    /** @description Browser origins (scheme://host[:port]) allowed to use the key, max 50. A request carrying an Origin header from any other origin is refused with 403 origin_not_allowed. Requests without Origin (servers) are unaffected. Omit for any origin. */
+                    embedOrigins?: string[];
                 };
             };
         };
@@ -27456,6 +27536,7 @@ export interface operations {
                         scopes: string[];
                         expiresAt?: number;
                         allowedIps?: string[];
+                        embedOrigins?: string[];
                     };
                 };
             };
@@ -40806,6 +40887,8 @@ export interface operations {
                     expiresAt?: number;
                     /** @description CIDRs or addresses the key may be used from (max 50). Omit for any address. */
                     allowedIps?: string[];
+                    /** @description Browser origins (scheme://host[:port]) allowed to use the key, max 50. A request carrying an Origin header from any other origin is refused with 403 origin_not_allowed. Requests without Origin (servers) are unaffected. Omit for any origin. */
+                    embedOrigins?: string[];
                 };
             };
         };
@@ -40946,6 +41029,12 @@ export interface operations {
                 /** @description mobile, tablet, desktop */
                 device?: string;
                 variantId?: string;
+                /** @description Only events recorded on this form version */
+                versionId?: string;
+                /** @description Only sessions of responses saved under this host draft key (resume_key). Responses started before the key was recorded with their session are not matched. */
+                resumeKey?: string;
+                /** @description Also return `groups`: the same stats per form version, over the form's current fields */
+                groupBy?: "version";
             };
             header?: never;
             path: {

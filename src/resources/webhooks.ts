@@ -11,6 +11,7 @@ export const EVENT_TYPES = [
   "form.submit_failing",
   "response.abandoned",
   "response.skipped",
+  "submission.abandoned",
 ] as const;
 /** Generated from openapi.json; the check below fails to compile when EVENT_TYPES and the spec disagree. */
 export type EventType = components["schemas"]["EventType"];

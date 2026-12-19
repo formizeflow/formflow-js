@@ -8,7 +8,7 @@ export type Me = {
 };
 export type Member = { membershipId?: string; userId: string; email?: string; role: string; [k: string]: unknown };
 export type MemberInvitation = { id: string; organizationId: string; workspaceId: string | null; email: string; role: string; invitedBy: string; expiresAt: number; acceptedAt?: number | null; createdAt: number };
-export type ApiKeyRecord = { id: string; name: string; prefix: string; scopes: string[]; expiresAt: number | null; allowedIps?: string[] | null; lastUsedAt: number | null; revokedAt: number | null; createdAt: number };
+export type ApiKeyRecord = { id: string; name: string; prefix: string; scopes: string[]; expiresAt: number | null; allowedIps?: string[] | null; embedOrigins?: string[] | null; lastUsedAt: number | null; revokedAt: number | null; createdAt: number };
 export type FieldTypeInfo = { type: string; label: string; category: string; icon: string; isInput: boolean; supportsChoices: boolean };
 export type MediaCheck = { ok: boolean; url: string; kind?: "image" | "video"; contentType?: string; bytes?: number; problems: string[] };
 export type AuditEvent = { id: string; action: string; actorType: string; actorId: string; actorName: string | null; resourceType: string; resourceId: string | null; metadata: Record<string, unknown> | null; createdAt: number };
@@ -31,9 +31,9 @@ export class AccountResource {
   readonly apiKeys = {
     list: (o?: RequestOptions) => this.h.data<ApiKeyRecord[]>("GET", "/api-keys", o),
     /** The full `key` is returned once. */
-    create: (body: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[] }, o?: RequestOptions) => this.h.data<ApiKeyRecord & { key: string }>("POST", "/api-keys", { body, ...o }),
+    create: (body: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[]; embedOrigins?: string[] }, o?: RequestOptions) => this.h.data<ApiKeyRecord & { key: string }>("POST", "/api-keys", { body, ...o }),
     /** Org owners/admins: mint a key bound to another workspace of the organization. The full `key` is returned once. */
-    createForWorkspace: (workspaceId: string, body: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[] }, o?: RequestOptions) => this.h.data<ApiKeyRecord & { key: string }>("POST", `/workspaces/${workspaceId}/api-keys`, { body, ...o }),
+    createForWorkspace: (workspaceId: string, body: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[]; embedOrigins?: string[] }, o?: RequestOptions) => this.h.data<ApiKeyRecord & { key: string }>("POST", `/workspaces/${workspaceId}/api-keys`, { body, ...o }),
     revoke: (id: string, o?: RequestOptions) => this.h.data<null>("DELETE", `/api-keys/${id}`, o),
   };
   /** The workspace's signed-uid secret (uid_sig = HMAC-SHA256(secret, uid)). `secret` is returned only on create or `rotate: true`. */

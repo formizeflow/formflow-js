@@ -53,6 +53,8 @@ export type WebhookEvent =
   | Envelope<"response.abandoned", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number }>
   /** A proven uid ended the flow on purpose (widget.skip()); same payload as response.abandoned, plus `remindAt` (ms) when they took the "remind me" offer. */
   | Envelope<"response.skipped", { uid: string; form: string; experiment: string | null; variant: string | null; last_section_id: string | null; resumeUrl: string; abandonedAt: number; remindAt?: number }>
+  /** A partial response went idle for 24 hours (and under 7 days). Fires once per response. `uid` only when the host signed it; `resumeUrl` is the hosted form (a signed uid resumes the partial there), null without a signed uid. */
+  | Envelope<"submission.abandoned", { submissionId: string; formId: string; versionId: string; startedAt: number; lastActivityAt: number; lastFieldId: string | null; answeredCount: number; uid: string | null; resumeKey: string | null; resumeUrl: string | null }>
   | Envelope<"webhook.test", Record<string, unknown>>;
 
 export type WebhookEventType = WebhookEvent["type"];

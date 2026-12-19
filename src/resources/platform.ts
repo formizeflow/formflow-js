@@ -17,7 +17,7 @@ export class PlatformResource {
   readonly workspaces = {
     list: (o?: RequestOptions) => this.h.data<Json[]>("GET", "/workspaces", o),
     /** `bootstrapKey` also mints a first key for the new workspace, returned once as `data.bootstrapKey.key`. */
-    create: (body: { name: string; slug?: string; bootstrapKey?: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[] } }, o?: RequestOptions) => this.h.data<Json>("POST", "/workspaces", { body, ...o }),
+    create: (body: { name: string; slug?: string; bootstrapKey?: { name: string; scopes: string[]; expiresAt?: number; allowedIps?: string[]; embedOrigins?: string[] } }, o?: RequestOptions) => this.h.data<Json>("POST", "/workspaces", { body, ...o }),
   };
 
   readonly folders = {

@@ -21,7 +21,7 @@ export class AnalyticsResource {
   }
   funnel(formId: string, q: AnalyticsRange = {}, o?: RequestOptions) { return this.h.data<FunnelResult>("GET", `/forms/${formId}/analytics/funnel`, { query: q, ...o }); }
   /** Drop-off by field: seen, started, completed, error count and median time per field. `surface: "embed"` limits it to embedded forms. */
-  fields(formId: string, q: AnalyticsRange & { surface?: string; device?: string; variantId?: string; includeTest?: boolean } = {}, o?: RequestOptions) { return this.h.data<FieldStatsResult>("GET", `/forms/${formId}/analytics/fields`, { query: q, ...o }); }
+  fields(formId: string, q: AnalyticsRange & { surface?: string; device?: string; variantId?: string; versionId?: string; resumeKey?: string; groupBy?: "version"; includeTest?: boolean } = {}, o?: RequestOptions) { return this.h.data<FieldStatsResult>("GET", `/forms/${formId}/analytics/fields`, { query: q, ...o }); }
   /** NPS / CSAT / CES for every such field (or one `fieldId`). */
   satisfaction(formId: string, q: { fieldId?: string; from?: number | string; to?: number | string } = {}, o?: RequestOptions) { return this.h.data<SatisfactionResult[]>("GET", `/forms/${formId}/analytics/satisfaction`, { query: q, ...o }); }
   scores(formId: string, o?: RequestOptions) { return this.h.data<Record<string, unknown>>("GET", `/forms/${formId}/analytics/scores`, o); }
