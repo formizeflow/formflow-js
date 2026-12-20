@@ -36145,6 +36145,12 @@ export interface operations {
                 "application/json": {
                     fieldId: string;
                     value: string;
+                    answers?: Record<string, never>;
+                    submissionId?: string;
+                    resumeToken?: string;
+                    urlParams?: {
+                        [key: string]: string;
+                    };
                 };
             };
         };
