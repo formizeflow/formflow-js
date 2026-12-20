@@ -17033,6 +17033,7 @@ export interface components {
             type: "file_upload";
             multiple?: boolean;
             maxFiles?: number;
+            reorderable?: boolean;
             /** @default 10 */
             maxSizeMb: number;
             accept?: string[];

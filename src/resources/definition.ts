@@ -280,7 +280,7 @@ export interface FieldDefinition {
   maxTags?: number; suggestions?: string[]; suggestFrom?: { url: string }; /* allowCustom: declared below (shared with color) */
   /** long_text: "markdown" adds Write and Preview tabs (a safe subset is previewed); the answer stays the raw markdown. */
   format?: "text" | "markdown";
-  /** repeating_group: up and down buttons on every row (default false; not for repeatFor groups). */
+  /** repeating_group and file_upload (with multiple): up and down buttons on every row or file (default false; not for repeatFor groups). */
   reorderable?: boolean;
   /** host_step: a step whose content the host draws (widget onStepEnter / completeStep). required defaults to true; waitingText shows while the host has not finished; height reserves px for the host's content (default 200). The answer is what completeStep was given ({ done: true } when empty). Apps pass it with formflow_fallback. */
   waitingText?: string;
