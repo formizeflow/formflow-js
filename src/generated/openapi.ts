@@ -779,6 +779,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/experiments/{id}/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Goal check: matched users per PostHog or Lucida goal
+         * @description For each goal whose `source` is `posthog` or `lucida`: how many of the test's signed-in visitors (uid) that tool has the goal event for in the last 30 days, whatever the time. Use it soon after starting a test to confirm the ids you report to the tool match the `uid` the form gets. `matchedUsers` is null with a `problem` when the tool is not connected.
+         */
+        get: operations["checkExperimentGoals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/experiments/{id}/participants/{uid}": {
         parameters: {
             query?: never;
@@ -16068,6 +16090,8 @@ export interface components {
             choiceOrder?: components["schemas"]["Zod__schema224"];
             choiceFilter?: components["schemas"]["Zod__schema226"];
             searchable?: boolean;
+            /** @enum {string} */
+            display?: "list" | "dropdown";
         };
         FieldImageChoice: {
             id: string;
@@ -27331,6 +27355,43 @@ export interface operations {
                 };
             };
             default: components["responses"]["Error"];
+        };
+    };
+    checkExperimentGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Goals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            experimentId: string;
+                            goals: {
+                                /** @enum {string} */
+                                source: "posthog" | "lucida";
+                                event: string;
+                                label?: string;
+                                /** @description Signed-in visitors exposed to the test */
+                                exposedUsers: number;
+                                /** @description Of those, how many the tool has the event for (last 30 days) */
+                                matchedUsers: number | null;
+                                problem?: string;
+                            }[];
+                        };
+                    };
+                };
+            };
         };
     };
     removeExperimentParticipant: {
