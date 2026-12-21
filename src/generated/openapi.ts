@@ -25720,6 +25720,8 @@ export interface operations {
                             dryRun?: true;
                             /** @description dryRun: the publish checks (errors block a publish, warnings do not) */
                             issues?: Record<string, never>[];
+                            /** @description Definition keys that were dropped because the schema has no such option there, e.g. `definition.fields[3].columnsSmall`. Send `FormFlow-Strict: true` to get a 422 instead. */
+                            ignored?: string[];
                         };
                     };
                 };
