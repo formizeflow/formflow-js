@@ -15780,17 +15780,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             /** @enum {string} */
             layout?: "stack" | "columns" | "hug" | "flow" | "tiles" | "cards";
             /** @enum {string} */
@@ -15940,17 +15942,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             /** @enum {string} */
             layout?: "stack" | "columns" | "hug" | "flow" | "tiles" | "cards";
             /** @enum {string} */
@@ -16022,17 +16026,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             searchable?: boolean;
         };
         FieldMultiSelect: {
@@ -16100,17 +16106,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             searchable?: boolean;
             /** @enum {string} */
             display?: "list" | "dropdown";
@@ -16180,17 +16188,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             multiple?: boolean;
             /** @enum {string} */
             imageAspect?: "square" | "portrait" | "landscape" | "auto";
@@ -16266,17 +16276,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             multiple?: boolean;
         };
         FieldRanking: {
@@ -16344,17 +16356,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
         };
         FieldMatrix: {
             id: string;
@@ -17174,17 +17188,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
             multiple?: boolean;
             withQuantity?: boolean;
             /** @enum {string} */
@@ -18682,17 +18698,19 @@ export interface components {
             priceLabel?: string;
             /** @enum {string} */
             choiceIndicator?: "top-right" | "left" | "none";
-            columns?: components["schemas"]["Zod__schema217"];
+            /** @enum {string} */
+            columnFit?: "labels" | "exact";
+            columns?: components["schemas"]["Zod__schema218"];
             imageSize?: number;
             /** @enum {string} */
             fillOrder?: "across" | "down" | "packed";
             hideKeys?: boolean;
             /** @enum {string} */
             sort?: "alpha" | "alpha_desc";
-            carryFrom?: components["schemas"]["Zod__schema222"];
-            choicesSource?: components["schemas"]["Zod__schema223"];
-            choiceOrder?: components["schemas"]["Zod__schema224"];
-            choiceFilter?: components["schemas"]["Zod__schema226"];
+            carryFrom?: components["schemas"]["Zod__schema223"];
+            choicesSource?: components["schemas"]["Zod__schema224"];
+            choiceOrder?: components["schemas"]["Zod__schema225"];
+            choiceFilter?: components["schemas"]["Zod__schema227"];
         };
         FieldIdCheck: {
             id: string;
@@ -18801,14 +18819,14 @@ export interface components {
             uniqueMessage?: string;
             /** @constant */
             type: "app_action";
-            stackBelow?: components["schemas"]["Zod__schema297"];
+            stackBelow?: components["schemas"]["Zod__schema298"];
             /** @enum {string} */
             stackedButtons?: "row" | "column";
             /** @enum {string} */
             buttonsAlign?: "end" | "start" | "stretch";
             action: string;
             params?: {
-                [key: string]: components["schemas"]["Zod__schema300"];
+                [key: string]: components["schemas"]["Zod__schema301"];
             };
             doneLabel?: string;
             /** @enum {string} */
@@ -19567,8 +19585,8 @@ export interface components {
                     icon?: string;
                     text?: string;
                 }[];
-                header?: components["schemas"]["Zod__schema312"][];
-                footer?: components["schemas"]["Zod__schema312"][];
+                header?: components["schemas"]["Zod__schema313"][];
+                footer?: components["schemas"]["Zod__schema313"][];
                 idleHint?: {
                     afterSeconds: number;
                     text: string;
@@ -19806,8 +19824,8 @@ export interface components {
             settings?: {
                 componentOrigins?: string[];
                 mediaOrigins?: string[];
-                progress?: components["schemas"]["Zod__schema345"];
-                stepper?: components["schemas"]["Zod__schema345"];
+                progress?: components["schemas"]["Zod__schema346"];
+                stepper?: components["schemas"]["Zod__schema346"];
                 /**
                  * @default standard
                  * @enum {string}
@@ -19843,8 +19861,8 @@ export interface components {
                     /** @enum {string} */
                     failure?: "open" | "closed";
                 };
-                onSkip?: components["schemas"]["Zod__schema349"];
-                onExitIntent?: components["schemas"]["Zod__schema349"];
+                onSkip?: components["schemas"]["Zod__schema350"];
+                onExitIntent?: components["schemas"]["Zod__schema350"];
                 resumeUrlTemplate?: string;
                 abandonReminder?: {
                     /** @default false */
@@ -20009,14 +20027,14 @@ export interface components {
                     style?: components["schemas"]["ZodPartStyle"];
                 }[];
                 regions?: {
-                    "top-left"?: components["schemas"]["Zod__schema356"];
-                    "top-center"?: components["schemas"]["Zod__schema356"];
-                    "top-right"?: components["schemas"]["Zod__schema356"];
-                    "bottom-left"?: components["schemas"]["Zod__schema356"];
-                    "bottom-center"?: components["schemas"]["Zod__schema356"];
-                    "bottom-right"?: components["schemas"]["Zod__schema356"];
-                    "after-actions"?: components["schemas"]["Zod__schema356"];
-                    "before-title"?: components["schemas"]["Zod__schema356"];
+                    "top-left"?: components["schemas"]["Zod__schema357"];
+                    "top-center"?: components["schemas"]["Zod__schema357"];
+                    "top-right"?: components["schemas"]["Zod__schema357"];
+                    "bottom-left"?: components["schemas"]["Zod__schema357"];
+                    "bottom-center"?: components["schemas"]["Zod__schema357"];
+                    "bottom-right"?: components["schemas"]["Zod__schema357"];
+                    "after-actions"?: components["schemas"]["Zod__schema357"];
+                    "before-title"?: components["schemas"]["Zod__schema357"];
                 };
                 constraints?: {
                     item: string;
@@ -20196,8 +20214,8 @@ export interface components {
                     };
                     radius?: number;
                 };
-                siteHeader?: components["schemas"]["Zod__schema369"];
-                siteFooter?: components["schemas"]["Zod__schema369"];
+                siteHeader?: components["schemas"]["Zod__schema370"];
+                siteFooter?: components["schemas"]["Zod__schema370"];
                 header?: {
                     /**
                      * @default banner
@@ -20234,7 +20252,7 @@ export interface components {
                     /** @default 80 */
                     warnAtPercent: number;
                 };
-                blocks?: components["schemas"]["Zod__schema312"][];
+                blocks?: components["schemas"]["Zod__schema313"][];
                 externalStorage?: {
                     enabled: boolean;
                 };
@@ -20264,8 +20282,8 @@ export interface components {
                         maxMb: number;
                     };
                     emailDesign?: {
-                        owner?: components["schemas"]["Zod__schema382"];
-                        respondent?: components["schemas"]["Zod__schema382"];
+                        owner?: components["schemas"]["Zod__schema383"];
+                        respondent?: components["schemas"]["Zod__schema383"];
                     };
                     respondentReceipt?: {
                         emailFieldId: string;
@@ -20373,12 +20391,12 @@ export interface components {
                         accentBackground?: string;
                         ring?: string;
                     };
-                    background?: components["schemas"]["Zod__schema395"];
+                    background?: components["schemas"]["Zod__schema396"];
                     /** Format: uri */
                     logoUrl?: string;
                     /** @enum {string} */
                     buttonStyle?: "solid" | "outline" | "pill";
-                    parts?: components["schemas"]["Zod__schema406"];
+                    parts?: components["schemas"]["Zod__schema407"];
                 };
             }[];
             layoutRules?: {
@@ -20426,8 +20444,8 @@ export interface components {
                         color?: string;
                         track?: string;
                     };
-                    parts?: components["schemas"]["Zod__schema406"];
-                    tokens?: components["schemas"]["Zod__schema425"];
+                    parts?: components["schemas"]["Zod__schema407"];
+                    tokens?: components["schemas"]["Zod__schema426"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -20476,7 +20494,7 @@ export interface components {
                  */
                 colorScheme: "light" | "dark" | "auto";
                 customCss?: string;
-                background?: components["schemas"]["Zod__schema395"];
+                background?: components["schemas"]["Zod__schema396"];
                 /**
                  * @default left
                  * @enum {string}
@@ -20558,9 +20576,9 @@ export interface components {
                     position?: "right" | "left" | "center";
                     joined?: boolean;
                 };
-                progress?: components["schemas"]["Zod__schema345"];
+                progress?: components["schemas"]["Zod__schema346"];
                 actionRows?: {
-                    stackBelow?: components["schemas"]["Zod__schema297"];
+                    stackBelow?: components["schemas"]["Zod__schema298"];
                     /** @enum {string} */
                     stackedButtons?: "row" | "column";
                     /** @enum {string} */
@@ -20619,8 +20637,8 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema425"];
-                parts?: components["schemas"]["Zod__schema406"];
+                tokens?: components["schemas"]["Zod__schema426"];
+                parts?: components["schemas"]["Zod__schema407"];
             };
         };
         /** @description Experiment config, generated from the server schema. Unknown keys (also inside metrics and guardrails) are dropped, or answered with 422 unknown_key naming the allowed keys under `FormFlow-Strict: true`. */
@@ -20690,7 +20708,7 @@ export interface components {
              *       "rules": []
              *     }
              */
-            targeting: components["schemas"]["Zod__schema454"];
+            targeting: components["schemas"]["Zod__schema455"];
             /** @default {} */
             schedule: {
                 startAt?: number;
@@ -20771,7 +20789,7 @@ export interface components {
                             /** @enum {string} */
                             alignment?: "left" | "center";
                         };
-                        blocks?: components["schemas"]["Zod__schema312"][];
+                        blocks?: components["schemas"]["Zod__schema313"][];
                         question?: {
                             fieldId: string;
                             label?: string;
@@ -20786,7 +20804,7 @@ export interface components {
                         params?: {
                             fieldId: string;
                             values: {
-                                [key: string]: components["schemas"]["Zod__schema300"];
+                                [key: string]: components["schemas"]["Zod__schema301"];
                             };
                         };
                     };
@@ -20801,7 +20819,7 @@ export interface components {
             /** @default [] */
             policy: {
                 label: string;
-                targeting: components["schemas"]["Zod__schema454"];
+                targeting: components["schemas"]["Zod__schema455"];
                 variantId: string;
             }[];
         };
@@ -21015,197 +21033,7 @@ export interface components {
         Zod__schema287: string | number | boolean | null | unknown[] | {
             [key: string]: unknown;
         };
-        Zod__schema298: {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "hero";
-            heading: string;
-            body?: string;
-            imageUrl?: string;
-            imageAlt?: string;
-            ctaLabel?: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "text";
-            heading?: string;
-            body: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "image";
-            url: string;
-            /** @default  */
-            alt: string;
-            caption?: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "testimonial";
-            quote: string;
-            author: string;
-            role?: string;
-            avatarUrl?: string;
-            more?: {
-                quote: string;
-                author: string;
-                role?: string;
-                avatarUrl?: string;
-            }[];
-            /** @default 6 */
-            intervalSec: number;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "stat";
-            value: string;
-            label: string;
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "logos";
-            heading?: string;
-            logos: {
-                url?: string;
-                alt: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "guarantee";
-            icon?: string;
-            text: string;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "faq";
-            heading?: string;
-            items: {
-                q: string;
-                a: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "footer";
-            text?: string;
-            /** @default [] */
-            links: {
-                label: string;
-                url: string;
-            }[];
-        } | {
-            id: string;
-            /**
-             * @default before
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "banner";
-            text: string;
-            linkLabel?: string;
-            linkUrl?: string;
-            /**
-             * @default brand
-             * @enum {string}
-             */
-            tone: "brand" | "info" | "success" | "warning" | "danger" | "dark";
-            /** @enum {string} */
-            align?: "left" | "center";
-            sticky?: boolean;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "social";
-            heading?: string;
-            links: {
-                /** @enum {string} */
-                network: "x" | "linkedin" | "facebook" | "instagram" | "youtube" | "tiktok" | "github" | "website" | "email";
-                url: string;
-                label?: string;
-            }[];
-            /** @enum {string} */
-            align?: "left" | "center";
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "embed";
-            /** @default Embedded content */
-            title: string;
-            html: string;
-            /** @default 300 */
-            height: number;
-        } | {
-            id: string;
-            /**
-             * @default after
-             * @enum {string}
-             */
-            place: "before" | "after";
-            /** @constant */
-            kind: "oembed";
-            /** @default Embedded content */
-            title: string;
-            url: string;
-            /** @default 360 */
-            height: number;
-        };
+        Zod__schema298: number | false;
         Zod__schema322: {
             /** @enum {string} */
             style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none";
@@ -21353,26 +21181,32 @@ export interface components {
         };
         Zod__schema370: {
             /** @enum {string} */
-            kind: "solid" | "gradient" | "image" | "video";
-            value: string;
-            overlayOpacity?: number;
-            blur?: number;
-            vignette?: number;
+            position?: "static" | "sticky" | "fixed";
+            height?: number;
+            logoUrl?: string;
+            logoAlt?: string;
+            text?: string;
+            /** @default [] */
+            links: {
+                label: string;
+                url: string;
+                /** @enum {string} */
+                style?: "underline" | "plain" | "button" | "outline";
+                items?: {
+                    label: string;
+                    url: string;
+                }[];
+            }[];
             /** @enum {string} */
-            fit?: "cover" | "contain";
+            align?: "left" | "center" | "right";
             /** @enum {string} */
-            position?: "center" | "top" | "bottom" | "left" | "right";
-            imageOpacity?: number;
-            glow?: {
-                color: string;
-                /** @default 0 */
-                x: number;
-                /** @default 50 */
-                y: number;
-                /** @default 70 */
-                size: number;
-                opacity?: number;
-            };
+            linksAlign?: "start" | "center" | "end";
+            actions?: {
+                label: string;
+                url: string;
+                /** @enum {string} */
+                style?: "button" | "outline" | "link";
+            }[];
         };
         Zod__schema381: {
             page?: components["schemas"]["ZodPartStyle"];
@@ -21576,18 +21410,113 @@ export interface components {
             };
         };
         Zod__schema426: {
-            /**
-             * @default all
-             * @enum {string}
-             */
-            match: "all" | "any";
-            /** @default [] */
-            rules: {
-                attr: string;
-                /** @enum {string} */
-                op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "contains" | "exists" | "vgte" | "vlt";
-                value?: string | number | boolean | (string | number)[];
-            }[];
+            titleSize?: number;
+            descSize?: number;
+            answerSize?: number;
+            choiceSize?: number;
+            buttonSize?: number;
+            welcomeTitleSize?: number;
+            welcomeDescSize?: number;
+            endingTitleSize?: number;
+            endingDescSize?: number;
+            helperSize?: number;
+            numberSize?: number;
+            brandSize?: number;
+            headingLineHeight?: number;
+            bodyLineHeight?: number;
+            headingLetterSpacing?: number;
+            bodyLetterSpacing?: number;
+            titleWeight?: number;
+            welcomeTitleWeight?: number;
+            bodyWeight?: number;
+            buttonWeight?: number;
+            /** @enum {string} */
+            buttonTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            /** @enum {string} */
+            labelTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            contentMaxWidth?: number;
+            /** @enum {string} */
+            contentAlign?: "top" | "center" | "bottom";
+            contentOffsetY?: number;
+            gapQuestion?: number;
+            gapChoices?: number;
+            gapFields?: number;
+            pagePaddingX?: number;
+            pagePaddingY?: number;
+            cardPadding?: number;
+            splitMediaPct?: number;
+            inputHeight?: number;
+            inputMaxWidth?: number;
+            selectMaxWidth?: number;
+            selectRadius?: number;
+            inputPadX?: number;
+            inputPadY?: number;
+            inputBorderWidth?: number;
+            underlineThickness?: number;
+            choicePadX?: number;
+            choicePadY?: number;
+            choiceMinHeight?: number;
+            choiceBorderWidth?: number;
+            choiceRadius?: number;
+            iconStroke?: number;
+            keyBadgeSize?: number;
+            keyBadgeRadius?: number;
+            buttonHeight?: number;
+            buttonPadX?: number;
+            buttonRadius?: number;
+            buttonBorderWidth?: number;
+            /** @enum {string} */
+            buttonShadow?: "none" | "sm" | "md" | "lg";
+            welcomeMediaWidth?: number;
+            welcomeMediaWidthPct?: number;
+            welcomeMediaHeight?: number;
+            welcomeMediaRadius?: number;
+            mediaRadius?: number;
+            /** @enum {string} */
+            imageChoiceAspect?: "square" | "portrait" | "landscape" | "wide" | "auto";
+            tilePadding?: number;
+            progressThickness?: number;
+            progressSegments?: number;
+            /** @enum {string} */
+            progressPosition?: "top" | "bottom";
+            statementGlyphSize?: number;
+            /** @enum {string} */
+            statementGlyphPosition?: "top" | "gutter";
+            imageChoiceHeight?: number;
+            tileMinWidth?: number;
+            coverTitleColor?: string;
+            questionTitleColor?: string;
+            sectionTitleColor?: string;
+            requiredColor?: string;
+            coverCardColor?: string;
+            coverTextColor?: string;
+            headerRuleColor?: string;
+            headerBandColor?: string;
+            priceColor?: string;
+            endingTitleColor?: string;
+            choiceSelectedBg?: string;
+            choiceSelectedText?: string;
+            choiceSelectedOpacity?: number;
+            mobile?: {
+                titleSize?: number;
+                descSize?: number;
+                answerSize?: number;
+                choiceSize?: number;
+                buttonSize?: number;
+                welcomeTitleSize?: number;
+                welcomeDescSize?: number;
+                endingTitleSize?: number;
+                endingDescSize?: number;
+                helperSize?: number;
+                gapQuestion?: number;
+                gapChoices?: number;
+                gapFields?: number;
+                pagePaddingX?: number;
+                pagePaddingY?: number;
+                inputHeight?: number;
+                choiceMinHeight?: number;
+                buttonHeight?: number;
+            };
         };
         /** @description A whole definition (a body with `fields` replaces the draft), or a partial one merged into the draft by id. Same keys as FormDefinitionSchema, none required; a section only needs its id. */
         PutDefinition: {
@@ -21765,8 +21694,8 @@ export interface components {
                     icon?: string;
                     text?: string;
                 }[];
-                header?: components["schemas"]["Zod__schema312"][];
-                footer?: components["schemas"]["Zod__schema312"][];
+                header?: components["schemas"]["Zod__schema313"][];
+                footer?: components["schemas"]["Zod__schema313"][];
                 idleHint?: {
                     afterSeconds: number;
                     text: string;
@@ -22004,8 +21933,8 @@ export interface components {
             settings?: {
                 componentOrigins?: string[];
                 mediaOrigins?: string[];
-                progress?: components["schemas"]["Zod__schema345"];
-                stepper?: components["schemas"]["Zod__schema345"];
+                progress?: components["schemas"]["Zod__schema346"];
+                stepper?: components["schemas"]["Zod__schema346"];
                 /**
                  * @default standard
                  * @enum {string}
@@ -22041,8 +21970,8 @@ export interface components {
                     /** @enum {string} */
                     failure?: "open" | "closed";
                 };
-                onSkip?: components["schemas"]["Zod__schema349"];
-                onExitIntent?: components["schemas"]["Zod__schema349"];
+                onSkip?: components["schemas"]["Zod__schema350"];
+                onExitIntent?: components["schemas"]["Zod__schema350"];
                 resumeUrlTemplate?: string;
                 abandonReminder?: {
                     /** @default false */
@@ -22207,14 +22136,14 @@ export interface components {
                     style?: components["schemas"]["ZodPartStyle"];
                 }[];
                 regions?: {
-                    "top-left"?: components["schemas"]["Zod__schema356"];
-                    "top-center"?: components["schemas"]["Zod__schema356"];
-                    "top-right"?: components["schemas"]["Zod__schema356"];
-                    "bottom-left"?: components["schemas"]["Zod__schema356"];
-                    "bottom-center"?: components["schemas"]["Zod__schema356"];
-                    "bottom-right"?: components["schemas"]["Zod__schema356"];
-                    "after-actions"?: components["schemas"]["Zod__schema356"];
-                    "before-title"?: components["schemas"]["Zod__schema356"];
+                    "top-left"?: components["schemas"]["Zod__schema357"];
+                    "top-center"?: components["schemas"]["Zod__schema357"];
+                    "top-right"?: components["schemas"]["Zod__schema357"];
+                    "bottom-left"?: components["schemas"]["Zod__schema357"];
+                    "bottom-center"?: components["schemas"]["Zod__schema357"];
+                    "bottom-right"?: components["schemas"]["Zod__schema357"];
+                    "after-actions"?: components["schemas"]["Zod__schema357"];
+                    "before-title"?: components["schemas"]["Zod__schema357"];
                 };
                 constraints?: {
                     item: string;
@@ -22394,8 +22323,8 @@ export interface components {
                     };
                     radius?: number;
                 };
-                siteHeader?: components["schemas"]["Zod__schema369"];
-                siteFooter?: components["schemas"]["Zod__schema369"];
+                siteHeader?: components["schemas"]["Zod__schema370"];
+                siteFooter?: components["schemas"]["Zod__schema370"];
                 header?: {
                     /**
                      * @default banner
@@ -22432,7 +22361,7 @@ export interface components {
                     /** @default 80 */
                     warnAtPercent: number;
                 };
-                blocks?: components["schemas"]["Zod__schema312"][];
+                blocks?: components["schemas"]["Zod__schema313"][];
                 externalStorage?: {
                     enabled: boolean;
                 };
@@ -22462,8 +22391,8 @@ export interface components {
                         maxMb: number;
                     };
                     emailDesign?: {
-                        owner?: components["schemas"]["Zod__schema382"];
-                        respondent?: components["schemas"]["Zod__schema382"];
+                        owner?: components["schemas"]["Zod__schema383"];
+                        respondent?: components["schemas"]["Zod__schema383"];
                     };
                     respondentReceipt?: {
                         emailFieldId: string;
@@ -22571,12 +22500,12 @@ export interface components {
                         accentBackground?: string;
                         ring?: string;
                     };
-                    background?: components["schemas"]["Zod__schema395"];
+                    background?: components["schemas"]["Zod__schema396"];
                     /** Format: uri */
                     logoUrl?: string;
                     /** @enum {string} */
                     buttonStyle?: "solid" | "outline" | "pill";
-                    parts?: components["schemas"]["Zod__schema406"];
+                    parts?: components["schemas"]["Zod__schema407"];
                 };
             }[];
             layoutRules?: {
@@ -22624,8 +22553,8 @@ export interface components {
                         color?: string;
                         track?: string;
                     };
-                    parts?: components["schemas"]["Zod__schema406"];
-                    tokens?: components["schemas"]["Zod__schema425"];
+                    parts?: components["schemas"]["Zod__schema407"];
+                    tokens?: components["schemas"]["Zod__schema426"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -22674,7 +22603,7 @@ export interface components {
                  */
                 colorScheme: "light" | "dark" | "auto";
                 customCss?: string;
-                background?: components["schemas"]["Zod__schema395"];
+                background?: components["schemas"]["Zod__schema396"];
                 /**
                  * @default left
                  * @enum {string}
@@ -22756,9 +22685,9 @@ export interface components {
                     position?: "right" | "left" | "center";
                     joined?: boolean;
                 };
-                progress?: components["schemas"]["Zod__schema345"];
+                progress?: components["schemas"]["Zod__schema346"];
                 actionRows?: {
-                    stackBelow?: components["schemas"]["Zod__schema297"];
+                    stackBelow?: components["schemas"]["Zod__schema298"];
                     /** @enum {string} */
                     stackedButtons?: "row" | "column";
                     /** @enum {string} */
@@ -22817,8 +22746,8 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema425"];
-                parts?: components["schemas"]["Zod__schema406"];
+                tokens?: components["schemas"]["Zod__schema426"];
+                parts?: components["schemas"]["Zod__schema407"];
             };
         };
         Zod__schema20: {
@@ -23313,21 +23242,12 @@ export interface components {
             mobile?: number;
             desktop?: number;
         };
-        Zod__schema218: {
-            /** @constant */
-            kind: "attribute";
-            name: string;
-        } | {
-            /** @constant */
-            kind: "url";
-            url: string;
-            path?: string;
-            map?: {
-                id?: string;
-                label?: string;
-                imageUrl?: string;
-                imageUrlDark?: string;
-            };
+        Zod__schema218: number | {
+            base?: number;
+            sm?: number;
+            lg?: number;
+            mobile?: number;
+            desktop?: number;
         };
         Zod__schema219: {
             fieldId: string;
@@ -23562,38 +23482,32 @@ export interface components {
             minutesLeft?: boolean;
         };
         Zod__schema346: {
-            items: {
-                id: string;
-                /** @enum {string} */
-                kind: "text" | "image" | "link" | "button" | "icon" | "badge" | "progress" | "toggle" | "glyph";
-                text?: string;
-                url?: string;
-                imageUrl?: string;
-                /** @enum {string} */
-                justify?: "start" | "center" | "end";
-                imageWidth?: number;
-                imageAfter?: boolean;
-                iconSize?: number;
-                /** @enum {string} */
-                icon?: "chevron-up" | "chevron-down" | "chevron-left" | "chevron-right" | "arrow-up" | "arrow-down" | "arrow-left" | "arrow-right" | "close" | "menu" | "info" | "help" | "globe" | "search" | "home" | "check" | "plus" | "minus" | "external" | "calendar";
-                /** @enum {string} */
-                action?: "next-question" | "previous-question" | "back" | "top" | "print" | "contrast";
-                label?: string;
-                width?: number;
-                height?: number;
-                style?: components["schemas"]["ZodPartStyle"];
+            /** @enum {string} */
+            style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none";
+            thickness?: number;
+            color?: string;
+            track?: string;
+            /** @enum {string} */
+            segments?: "section" | "stage" | "step";
+            count?: number;
+            /** @enum {string} */
+            labels?: "section.title" | "none";
+            /** @enum {string} */
+            clickable?: "visited" | "none";
+            footerNote?: string | false;
+            /** @enum {string} */
+            footerPlacement?: "below" | "right" | "none";
+            labelMinWidth?: number;
+            /** @enum {string} */
+            layout?: "inline" | "bar";
+            compactBelow?: number;
+            preCompleted?: {
+                label: string;
             }[];
             /** @enum {string} */
-            direction?: "row" | "column";
-            gap?: number;
-            /** @enum {string} */
-            align?: "start" | "center" | "end" | "stretch";
-            x?: number;
-            y?: number;
-            /** @enum {string} */
-            layer?: "screen" | "page";
-            width?: number;
-            full?: boolean;
+            display?: "steps" | "percent" | "bar";
+            countHidden?: boolean;
+            minutesLeft?: boolean;
         };
         Zod__schema359: {
             /** @enum {string} */
@@ -23681,96 +23595,27 @@ export interface components {
             };
         };
         Zod__schema396: {
-            page?: components["schemas"]["ZodPartStyle"];
-            stage?: components["schemas"]["ZodPartStyle"];
-            screen?: components["schemas"]["ZodPartStyle"];
-            card?: components["schemas"]["ZodPartStyle"];
-            fieldCard?: components["schemas"]["ZodPartStyle"];
-            header?: components["schemas"]["ZodPartStyle"];
-            hero?: components["schemas"]["ZodPartStyle"];
-            title?: components["schemas"]["ZodPartStyle"];
-            description?: components["schemas"]["ZodPartStyle"];
-            sectionTitle?: components["schemas"]["ZodPartStyle"];
-            sectionDescription?: components["schemas"]["ZodPartStyle"];
-            questionTitle?: components["schemas"]["ZodPartStyle"];
-            questionDescription?: components["schemas"]["ZodPartStyle"];
-            number?: components["schemas"]["ZodPartStyle"];
-            required?: components["schemas"]["ZodPartStyle"];
-            input?: components["schemas"]["ZodPartStyle"];
-            placeholder?: components["schemas"]["ZodPartStyle"];
-            select?: components["schemas"]["ZodPartStyle"];
-            choice?: components["schemas"]["ZodPartStyle"];
-            choiceGroup?: components["schemas"]["ZodPartStyle"];
-            choiceHint?: components["schemas"]["ZodPartStyle"];
-            choices?: components["schemas"]["ZodPartStyle"];
-            choiceSelected?: components["schemas"]["ZodPartStyle"];
-            choiceLabel?: components["schemas"]["ZodPartStyle"];
-            choiceIndicator?: components["schemas"]["ZodPartStyle"];
-            choiceImage?: components["schemas"]["ZodPartStyle"];
-            matrix?: components["schemas"]["ZodPartStyle"];
-            matrixColumnLabel?: components["schemas"]["ZodPartStyle"];
-            matrixRowLabel?: components["schemas"]["ZodPartStyle"];
-            matrixCell?: components["schemas"]["ZodPartStyle"];
-            matrixMark?: components["schemas"]["ZodPartStyle"];
-            matrixCorner?: components["schemas"]["ZodPartStyle"];
-            matrixNote?: components["schemas"]["ZodPartStyle"];
-            scaleCell?: components["schemas"]["ZodPartStyle"];
-            scaleCellSelected?: components["schemas"]["ZodPartStyle"];
-            link?: components["schemas"]["ZodPartStyle"];
-            badge?: components["schemas"]["ZodPartStyle"];
-            button?: components["schemas"]["ZodPartStyle"];
-            buttonSecondary?: components["schemas"]["ZodPartStyle"];
-            actionButton?: components["schemas"]["ZodPartStyle"];
-            actionGroup?: components["schemas"]["ZodPartStyle"];
-            actionRow?: components["schemas"]["ZodPartStyle"];
-            actionIcon?: components["schemas"]["ZodPartStyle"];
-            actionImage?: components["schemas"]["ZodPartStyle"];
-            actionTitle?: components["schemas"]["ZodPartStyle"];
-            actionDescription?: components["schemas"]["ZodPartStyle"];
-            actionSkip?: components["schemas"]["ZodPartStyle"];
-            actionButtons?: components["schemas"]["ZodPartStyle"];
-            actionRowStacked?: components["schemas"]["ZodPartStyle"];
-            actionButtonsStacked?: components["schemas"]["ZodPartStyle"];
-            actionStatus?: components["schemas"]["ZodPartStyle"];
-            actionStatusDone?: components["schemas"]["ZodPartStyle"];
-            actionStatusPending?: components["schemas"]["ZodPartStyle"];
-            actionStatusError?: components["schemas"]["ZodPartStyle"];
-            progress?: components["schemas"]["ZodPartStyle"];
-            progressTrack?: components["schemas"]["ZodPartStyle"];
-            progressStep?: components["schemas"]["ZodPartStyle"];
-            progressStepDone?: components["schemas"]["ZodPartStyle"];
-            progressStepActive?: components["schemas"]["ZodPartStyle"];
-            progressCircle?: components["schemas"]["ZodPartStyle"];
-            progressCircleDone?: components["schemas"]["ZodPartStyle"];
-            progressCircleActive?: components["schemas"]["ZodPartStyle"];
-            progressConnector?: components["schemas"]["ZodPartStyle"];
-            progressConnectorDone?: components["schemas"]["ZodPartStyle"];
-            progressFooter?: components["schemas"]["ZodPartStyle"];
-            error?: components["schemas"]["ZodPartStyle"];
-            endingTitle?: components["schemas"]["ZodPartStyle"];
-            endingDescription?: components["schemas"]["ZodPartStyle"];
-            siteHeader?: components["schemas"]["ZodPartStyle"];
-            siteFooter?: components["schemas"]["ZodPartStyle"];
-            siteLogo?: components["schemas"]["ZodPartStyle"];
-            siteLink?: components["schemas"]["ZodPartStyle"];
-            siteAction?: components["schemas"]["ZodPartStyle"];
-            brand?: components["schemas"]["ZodPartStyle"];
-            logo?: components["schemas"]["ZodPartStyle"];
-            datePick?: components["schemas"]["ZodPartStyle"];
-            comb?: components["schemas"]["ZodPartStyle"];
-            blankCaption?: components["schemas"]["ZodPartStyle"];
-            actionsNote?: components["schemas"]["ZodPartStyle"];
-            pin?: components["schemas"]["ZodPartStyle"];
-            region?: components["schemas"]["ZodPartStyle"];
-            regionItem?: components["schemas"]["ZodPartStyle"];
-            siteCaret?: components["schemas"]["ZodPartStyle"];
-            calendar?: components["schemas"]["ZodPartStyle"];
-            calendarDay?: components["schemas"]["ZodPartStyle"];
-            calendarNav?: components["schemas"]["ZodPartStyle"];
-            nav?: components["schemas"]["ZodPartStyle"];
-            navButton?: components["schemas"]["ZodPartStyle"];
-            divider?: components["schemas"]["ZodPartStyle"];
-            image?: components["schemas"]["ZodPartStyle"];
+            /** @enum {string} */
+            kind: "solid" | "gradient" | "image" | "video";
+            value: string;
+            overlayOpacity?: number;
+            blur?: number;
+            vignette?: number;
+            /** @enum {string} */
+            fit?: "cover" | "contain";
+            /** @enum {string} */
+            position?: "center" | "top" | "bottom" | "left" | "right";
+            imageOpacity?: number;
+            glow?: {
+                color: string;
+                /** @default 0 */
+                x: number;
+                /** @default 50 */
+                y: number;
+                /** @default 70 */
+                size: number;
+                opacity?: number;
+            };
         };
         Zod__schema415: {
             titleSize?: number;
@@ -23919,26 +23764,12 @@ export interface components {
             };
         };
         Zod__schema223: {
-            /** @constant */
-            kind: "attribute";
-            name: string;
-        } | {
-            /** @constant */
-            kind: "url";
-            url: string;
-            path?: string;
-            map?: {
-                id?: string;
-                label?: string;
-                imageUrl?: string;
-                imageUrlDark?: string;
-            };
-        } | {
-            /** @constant */
-            kind: "server";
-            url: string;
-            ttlSeconds?: number;
-            dependsOn?: string[];
+            fieldId: string;
+            /**
+             * @default selected
+             * @enum {string}
+             */
+            mode: "selected" | "unselected";
         };
         FieldList: {
             id: string;
@@ -24315,38 +24146,46 @@ export interface components {
             sameAs?: "onSkip";
         };
         Zod__schema350: {
-            items: {
-                id: string;
+            survey?: {
+                fieldId: string;
+                question?: string;
+                /**
+                 * @default [
+                 *       {
+                 *         "id": "later",
+                 *         "label": "Maybe later"
+                 *       },
+                 *       {
+                 *         "id": "not_now",
+                 *         "label": "Not right now"
+                 *       },
+                 *       {
+                 *         "id": "unsure",
+                 *         "label": "I'm not sure yet"
+                 *       },
+                 *       {
+                 *         "id": "other",
+                 *         "label": "Something else"
+                 *       }
+                 *     ]
+                 */
+                choices: {
+                    id: string;
+                    label: string;
+                }[];
+            };
+            /** @default [] */
+            offers: {
+                label: string;
                 /** @enum {string} */
-                kind: "text" | "image" | "link" | "button" | "icon" | "badge" | "progress" | "toggle" | "glyph";
-                text?: string;
+                action: "app_action" | "url" | "remind";
+                name?: string;
                 url?: string;
-                imageUrl?: string;
-                /** @enum {string} */
-                justify?: "start" | "center" | "end";
-                imageWidth?: number;
-                imageAfter?: boolean;
-                iconSize?: number;
-                /** @enum {string} */
-                icon?: "chevron-up" | "chevron-down" | "chevron-left" | "chevron-right" | "arrow-up" | "arrow-down" | "arrow-left" | "arrow-right" | "close" | "menu" | "info" | "help" | "globe" | "search" | "home" | "check" | "plus" | "minus" | "external" | "calendar";
-                /** @enum {string} */
-                action?: "next-question" | "previous-question" | "back" | "top" | "print" | "contrast";
-                label?: string;
-                width?: number;
-                height?: number;
-                style?: components["schemas"]["ZodPartStyle"];
             }[];
-            /** @enum {string} */
-            direction?: "row" | "column";
-            gap?: number;
-            /** @enum {string} */
-            align?: "start" | "center" | "end" | "stretch";
-            x?: number;
-            y?: number;
-            /** @enum {string} */
-            layer?: "screen" | "page";
-            width?: number;
-            full?: boolean;
+            /** @default true */
+            showOnce: boolean;
+            /** @constant */
+            sameAs?: "onSkip";
         };
         Zod__schema363: {
             /** @enum {string} */
@@ -24734,7 +24573,28 @@ export interface components {
              */
             mode: "selected" | "unselected";
         };
-        Zod__schema224: string[];
+        Zod__schema224: {
+            /** @constant */
+            kind: "attribute";
+            name: string;
+        } | {
+            /** @constant */
+            kind: "url";
+            url: string;
+            path?: string;
+            map?: {
+                id?: string;
+                label?: string;
+                imageUrl?: string;
+                imageUrlDark?: string;
+            };
+        } | {
+            /** @constant */
+            kind: "server";
+            url: string;
+            ttlSeconds?: number;
+            dependsOn?: string[];
+        };
         Zod__schema226: string[];
         FieldTags: {
             id: string;
@@ -25355,6 +25215,375 @@ export interface components {
             };
         };
         Zod__schema454: {
+            /**
+             * @default all
+             * @enum {string}
+             */
+            match: "all" | "any";
+            /** @default [] */
+            rules: {
+                attr: string;
+                /** @enum {string} */
+                op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "contains" | "exists" | "vgte" | "vlt";
+                value?: string | number | boolean | (string | number)[];
+            }[];
+        };
+        Zod__schema225: string[];
+        Zod__schema227: string[];
+        Zod__schema301: string | number | boolean | null | unknown[] | {
+            [key: string]: unknown;
+        };
+        Zod__schema313: {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "hero";
+            heading: string;
+            body?: string;
+            imageUrl?: string;
+            imageAlt?: string;
+            ctaLabel?: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "text";
+            heading?: string;
+            body: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "image";
+            url: string;
+            /** @default  */
+            alt: string;
+            caption?: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "testimonial";
+            quote: string;
+            author: string;
+            role?: string;
+            avatarUrl?: string;
+            more?: {
+                quote: string;
+                author: string;
+                role?: string;
+                avatarUrl?: string;
+            }[];
+            /** @default 6 */
+            intervalSec: number;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "stat";
+            value: string;
+            label: string;
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "logos";
+            heading?: string;
+            logos: {
+                url?: string;
+                alt: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "guarantee";
+            icon?: string;
+            text: string;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "faq";
+            heading?: string;
+            items: {
+                q: string;
+                a: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "footer";
+            text?: string;
+            /** @default [] */
+            links: {
+                label: string;
+                url: string;
+            }[];
+        } | {
+            id: string;
+            /**
+             * @default before
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "banner";
+            text: string;
+            linkLabel?: string;
+            linkUrl?: string;
+            /**
+             * @default brand
+             * @enum {string}
+             */
+            tone: "brand" | "info" | "success" | "warning" | "danger" | "dark";
+            /** @enum {string} */
+            align?: "left" | "center";
+            sticky?: boolean;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "social";
+            heading?: string;
+            links: {
+                /** @enum {string} */
+                network: "x" | "linkedin" | "facebook" | "instagram" | "youtube" | "tiktok" | "github" | "website" | "email";
+                url: string;
+                label?: string;
+            }[];
+            /** @enum {string} */
+            align?: "left" | "center";
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "embed";
+            /** @default Embedded content */
+            title: string;
+            html: string;
+            /** @default 300 */
+            height: number;
+        } | {
+            id: string;
+            /**
+             * @default after
+             * @enum {string}
+             */
+            place: "before" | "after";
+            /** @constant */
+            kind: "oembed";
+            /** @default Embedded content */
+            title: string;
+            url: string;
+            /** @default 360 */
+            height: number;
+        };
+        Zod__schema357: {
+            items: {
+                id: string;
+                /** @enum {string} */
+                kind: "text" | "image" | "link" | "button" | "icon" | "badge" | "progress" | "toggle" | "glyph";
+                text?: string;
+                url?: string;
+                imageUrl?: string;
+                /** @enum {string} */
+                justify?: "start" | "center" | "end";
+                imageWidth?: number;
+                imageAfter?: boolean;
+                iconSize?: number;
+                /** @enum {string} */
+                icon?: "chevron-up" | "chevron-down" | "chevron-left" | "chevron-right" | "arrow-up" | "arrow-down" | "arrow-left" | "arrow-right" | "close" | "menu" | "info" | "help" | "globe" | "search" | "home" | "check" | "plus" | "minus" | "external" | "calendar";
+                /** @enum {string} */
+                action?: "next-question" | "previous-question" | "back" | "top" | "print" | "contrast";
+                label?: string;
+                width?: number;
+                height?: number;
+                style?: components["schemas"]["ZodPartStyle"];
+            }[];
+            /** @enum {string} */
+            direction?: "row" | "column";
+            gap?: number;
+            /** @enum {string} */
+            align?: "start" | "center" | "end" | "stretch";
+            x?: number;
+            y?: number;
+            /** @enum {string} */
+            layer?: "screen" | "page";
+            width?: number;
+            full?: boolean;
+        };
+        Zod__schema383: {
+            accent?: string;
+            background?: string;
+            preheader?: string;
+            blocks: ({
+                /** @constant */
+                kind: "logo";
+                /** Format: uri */
+                url: string;
+                alt?: string;
+                width?: number;
+            } | {
+                /** @constant */
+                kind: "heading";
+                text: string;
+            } | {
+                /** @constant */
+                kind: "text";
+                text: string;
+            } | {
+                /** @constant */
+                kind: "answers";
+                title?: string;
+            } | {
+                /** @constant */
+                kind: "button";
+                label: string;
+                url: string;
+            } | {
+                /** @constant */
+                kind: "divider";
+            })[];
+        };
+        Zod__schema407: {
+            page?: components["schemas"]["ZodPartStyle"];
+            stage?: components["schemas"]["ZodPartStyle"];
+            screen?: components["schemas"]["ZodPartStyle"];
+            card?: components["schemas"]["ZodPartStyle"];
+            fieldCard?: components["schemas"]["ZodPartStyle"];
+            header?: components["schemas"]["ZodPartStyle"];
+            hero?: components["schemas"]["ZodPartStyle"];
+            title?: components["schemas"]["ZodPartStyle"];
+            description?: components["schemas"]["ZodPartStyle"];
+            sectionTitle?: components["schemas"]["ZodPartStyle"];
+            sectionDescription?: components["schemas"]["ZodPartStyle"];
+            questionTitle?: components["schemas"]["ZodPartStyle"];
+            questionDescription?: components["schemas"]["ZodPartStyle"];
+            number?: components["schemas"]["ZodPartStyle"];
+            required?: components["schemas"]["ZodPartStyle"];
+            input?: components["schemas"]["ZodPartStyle"];
+            placeholder?: components["schemas"]["ZodPartStyle"];
+            select?: components["schemas"]["ZodPartStyle"];
+            choice?: components["schemas"]["ZodPartStyle"];
+            choiceGroup?: components["schemas"]["ZodPartStyle"];
+            choiceHint?: components["schemas"]["ZodPartStyle"];
+            choices?: components["schemas"]["ZodPartStyle"];
+            choiceSelected?: components["schemas"]["ZodPartStyle"];
+            choiceLabel?: components["schemas"]["ZodPartStyle"];
+            choiceIndicator?: components["schemas"]["ZodPartStyle"];
+            choiceImage?: components["schemas"]["ZodPartStyle"];
+            matrix?: components["schemas"]["ZodPartStyle"];
+            matrixColumnLabel?: components["schemas"]["ZodPartStyle"];
+            matrixRowLabel?: components["schemas"]["ZodPartStyle"];
+            matrixCell?: components["schemas"]["ZodPartStyle"];
+            matrixMark?: components["schemas"]["ZodPartStyle"];
+            matrixCorner?: components["schemas"]["ZodPartStyle"];
+            matrixNote?: components["schemas"]["ZodPartStyle"];
+            scaleCell?: components["schemas"]["ZodPartStyle"];
+            scaleCellSelected?: components["schemas"]["ZodPartStyle"];
+            link?: components["schemas"]["ZodPartStyle"];
+            badge?: components["schemas"]["ZodPartStyle"];
+            button?: components["schemas"]["ZodPartStyle"];
+            buttonSecondary?: components["schemas"]["ZodPartStyle"];
+            actionButton?: components["schemas"]["ZodPartStyle"];
+            actionGroup?: components["schemas"]["ZodPartStyle"];
+            actionRow?: components["schemas"]["ZodPartStyle"];
+            actionIcon?: components["schemas"]["ZodPartStyle"];
+            actionImage?: components["schemas"]["ZodPartStyle"];
+            actionTitle?: components["schemas"]["ZodPartStyle"];
+            actionDescription?: components["schemas"]["ZodPartStyle"];
+            actionSkip?: components["schemas"]["ZodPartStyle"];
+            actionButtons?: components["schemas"]["ZodPartStyle"];
+            actionRowStacked?: components["schemas"]["ZodPartStyle"];
+            actionButtonsStacked?: components["schemas"]["ZodPartStyle"];
+            actionStatus?: components["schemas"]["ZodPartStyle"];
+            actionStatusDone?: components["schemas"]["ZodPartStyle"];
+            actionStatusPending?: components["schemas"]["ZodPartStyle"];
+            actionStatusError?: components["schemas"]["ZodPartStyle"];
+            progress?: components["schemas"]["ZodPartStyle"];
+            progressTrack?: components["schemas"]["ZodPartStyle"];
+            progressStep?: components["schemas"]["ZodPartStyle"];
+            progressStepDone?: components["schemas"]["ZodPartStyle"];
+            progressStepActive?: components["schemas"]["ZodPartStyle"];
+            progressCircle?: components["schemas"]["ZodPartStyle"];
+            progressCircleDone?: components["schemas"]["ZodPartStyle"];
+            progressCircleActive?: components["schemas"]["ZodPartStyle"];
+            progressConnector?: components["schemas"]["ZodPartStyle"];
+            progressConnectorDone?: components["schemas"]["ZodPartStyle"];
+            progressFooter?: components["schemas"]["ZodPartStyle"];
+            error?: components["schemas"]["ZodPartStyle"];
+            endingTitle?: components["schemas"]["ZodPartStyle"];
+            endingDescription?: components["schemas"]["ZodPartStyle"];
+            siteHeader?: components["schemas"]["ZodPartStyle"];
+            siteFooter?: components["schemas"]["ZodPartStyle"];
+            siteLogo?: components["schemas"]["ZodPartStyle"];
+            siteLink?: components["schemas"]["ZodPartStyle"];
+            siteAction?: components["schemas"]["ZodPartStyle"];
+            brand?: components["schemas"]["ZodPartStyle"];
+            logo?: components["schemas"]["ZodPartStyle"];
+            datePick?: components["schemas"]["ZodPartStyle"];
+            comb?: components["schemas"]["ZodPartStyle"];
+            blankCaption?: components["schemas"]["ZodPartStyle"];
+            actionsNote?: components["schemas"]["ZodPartStyle"];
+            pin?: components["schemas"]["ZodPartStyle"];
+            region?: components["schemas"]["ZodPartStyle"];
+            regionItem?: components["schemas"]["ZodPartStyle"];
+            siteCaret?: components["schemas"]["ZodPartStyle"];
+            calendar?: components["schemas"]["ZodPartStyle"];
+            calendarDay?: components["schemas"]["ZodPartStyle"];
+            calendarNav?: components["schemas"]["ZodPartStyle"];
+            nav?: components["schemas"]["ZodPartStyle"];
+            navButton?: components["schemas"]["ZodPartStyle"];
+            divider?: components["schemas"]["ZodPartStyle"];
+            image?: components["schemas"]["ZodPartStyle"];
+        };
+        Zod__schema455: {
             /**
              * @default all
              * @enum {string}
