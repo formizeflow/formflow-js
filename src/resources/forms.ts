@@ -27,8 +27,10 @@ export type UpdateFormInput = {
 export type ListFormsParams = ListParams & { status?: FormStatus; folderId?: string; q?: string; tag?: string };
 /** `unchanged: true`: the draft equals the live version, so that version is returned and nothing was created. */
 export type PublishResult = { form: Form; version: FormVersion; warnings: DefinitionIssue[]; unchanged: boolean };
-export type UpsertFormInput = { name?: string; definition: FormDefinition; folderId?: string; /** Publish only if the definition changed. */ publish?: boolean; /** Needed to publish a change to an arm of a running experiment. */ force?: boolean };
-export type UpsertFormResult = { form: Form; created: boolean; /** A new version was created. */ published: boolean; /** Nothing changed. */ unchanged: boolean };
+export type UpsertFormInput = { name?: string; definition: FormDefinition; folderId?: string; /** Publish only if the definition changed. */ publish?: boolean; /** Needed to publish a change to an arm of a running experiment. */ force?: boolean; /** Report changes, experiment and issues; save nothing. */ dryRun?: boolean };
+export type PublishChange = { kind: "added" | "removed" | "modified"; target: "field" | "section" | "rule" | "ending" | "setting"; id: string; label?: string; path: string; /** modified: the keys that differ (`type` = retyped, `fieldIds` = fields moved). */ changedKeys?: string[]; /** Answers or behaviour can be lost. */ destructive: boolean; reason?: string };
+/** `form` is null only on a dryRun for a slug that does not exist yet. */
+export type UpsertFormResult = { form: Form | null; created: boolean; /** A new version was created. */ published: boolean; /** Nothing changed. */ unchanged: boolean; /** What differs from the published version (the draft when nothing is published). */ changes: PublishChange[]; /** The running experiment this form is an arm of: a publish then needs force. */ experiment?: { id: string; name: string }; dryRun?: true; /** dryRun: the publish checks. */ issues?: { severity: "error" | "warning"; code: string; message: string; path?: string }[] };
 export type ImportInput = { format: "formflow" | "typeform" | "csv" | "surveymonkey" | "tally" | "paperform" | "wpforms" | "gravity" | "sheet-header" | "question-list" | "xlsx" | "docx"; /** xlsx and docx: base64 string. */ data: unknown; name?: string; create?: boolean };
 export type ImportResult = { definition: FormDefinition; report: { imported: number; unsupported: { item: string; reason: string }[] }; form?: Form };
 export type ShareLinks = {
@@ -77,6 +79,8 @@ export class FormsResource {
   archive(id: string, o?: RequestOptions) { return this.h.data<Form>("POST", `/forms/${id}/archive`, { body: {}, ...o }); }
   restore(id: string, o?: RequestOptions) { return this.h.data<Form>("POST", `/forms/${id}/restore`, { body: {}, ...o }); }
   /** Throws ValidationError whose `details.issues` lists the blocking problems. */
+  /** A token that opens the form's draft in an embed (`previewToken`) or at `url`; nothing a draft session submits is stored. */
+  previewToken(id: string, body: { ttlSeconds?: number } = {}, o?: RequestOptions) { return this.h.data<{ token: string; expiresAt: number; url: string }>("POST", `/forms/${id}/preview-token`, { body, ...o }); }
   publish(id: string, { force, ...o }: RequestOptions & { force?: boolean } = {}) { return this.h.data<PublishResult>("POST", `/forms/${id}/publish`, { body: force ? { force } : {}, ...o }); }
   /** Dry run of a public submit against the published (default) or draft definition: nothing is stored, sent or charged; `skipped` lists the checks it cannot run. */
   validateSubmission(id: string, body: { answers: Record<string, unknown>; attributes?: Record<string, string | number | boolean>; urlParams?: Record<string, string>; version?: "draft" | "published" }, o?: RequestOptions) { return this.h.data<{ ok: boolean; errors: { path: string; code: string; message: string; max?: number }[]; skipped: string[] }>("POST", `/forms/${id}/validate-submission`, { body, ...o }); }

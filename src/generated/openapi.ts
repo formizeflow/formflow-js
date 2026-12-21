@@ -123,6 +123,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/forms/{id}/preview-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft preview token: open the form's draft in an embed
+         * @description Returns a sealed token (default 1 hour, 60 s to 24 h) that opens this form's current draft instead of the published version: pass it as the embed's `previewToken`, or open `url`. The form must have been published once. A draft session runs in preview mode: nothing is stored, no view, start or experiment exposure is counted, and a submit shows the ending without saving. Mint it on your server; anyone holding it can see the draft until it expires.
+         */
+        post: operations["createFormPreviewToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/forms/{id}": {
         parameters: {
             query?: never;
@@ -25657,11 +25679,13 @@ export interface operations {
                     folderId?: string;
                     publish?: boolean;
                     force?: boolean;
+                    /** @description Validate and report `changes`, `experiment` and `issues` without saving or publishing anything. */
+                    dryRun?: boolean;
                 };
             };
         };
         responses: {
-            /** @description Upserted. `created`: the form is new; `published`: a new version was created; `unchanged`: nothing changed. */
+            /** @description Upserted. `created`: the form is new (with dryRun: would be created, and `form` is null); `published`: a new version was created; `unchanged`: nothing changed. `changes` lists what differs from the published version (the draft when nothing is published). `experiment` names the running experiment this form is an arm of: publishing it then needs `force: true`. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -25669,10 +25693,70 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
-                            form?: components["schemas"]["Form"];
+                            form?: components["schemas"]["Form"] | null;
                             created?: boolean;
                             published?: boolean;
                             unchanged?: boolean;
+                            changes?: {
+                                /** @enum {string} */
+                                kind: "added" | "removed" | "modified";
+                                /** @enum {string} */
+                                target: "field" | "section" | "rule" | "ending" | "setting";
+                                /** @description The field, section, rule or ending id; `fields.order` when fields moved; `settings.<key>` or a top-level key for settings. */
+                                id: string;
+                                label?: string;
+                                path: string;
+                                /** @description modified: the keys that differ (`type` when a field is retyped, `fieldIds` when a section's fields moved) */
+                                changedKeys?: string[];
+                                /** @description Answers or behaviour can be lost (a field removed or retyped, choices removed) */
+                                destructive: boolean;
+                                reason?: string;
+                            }[];
+                            experiment?: {
+                                id?: string;
+                                name?: string;
+                            };
+                            /** @constant */
+                            dryRun?: true;
+                            /** @description dryRun: the publish checks (errors block a publish, warnings do not) */
+                            issues?: Record<string, never>[];
+                        };
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    createFormPreviewToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    ttlSeconds?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Token */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            token: string;
+                            /** @description ms since epoch */
+                            expiresAt: number;
+                            /** @description The draft on its own page (/embed/<slug>?preview=<token>) */
+                            url: string;
                         };
                     };
                 };
