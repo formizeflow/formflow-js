@@ -23824,6 +23824,7 @@ export interface components {
             type: "host_step";
             waitingText?: string;
             height?: number;
+            contentUrl?: string;
         };
         Zod__schema295: string | number | boolean | null | unknown[] | {
             [key: string]: unknown;
