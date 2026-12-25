@@ -20598,6 +20598,8 @@ export interface components {
                         mutedBackground?: string;
                         accentBackground?: string;
                         ring?: string;
+                        choiceSelectedBg?: string;
+                        choiceSelectedText?: string;
                     };
                     background?: components["schemas"]["Zod__schema399"];
                     /** Format: uri */
@@ -20629,6 +20631,8 @@ export interface components {
                     mutedBackground?: string;
                     accentBackground?: string;
                     ring?: string;
+                    choiceSelectedBg?: string;
+                    choiceSelectedText?: string;
                 };
                 dark?: {
                     colors?: {
@@ -20646,6 +20650,8 @@ export interface components {
                         mutedBackground?: string;
                         accentBackground?: string;
                         ring?: string;
+                        choiceSelectedBg?: string;
+                        choiceSelectedText?: string;
                     };
                     surface?: string;
                     progress?: {
@@ -20653,7 +20659,7 @@ export interface components {
                         track?: string;
                     };
                     parts?: components["schemas"]["Zod__schema410"];
-                    tokens?: components["schemas"]["Zod__schema429"];
+                    tokens?: components["schemas"]["Zod__schema431"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -20849,7 +20855,7 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema429"];
+                tokens?: components["schemas"]["Zod__schema431"];
                 parts?: components["schemas"]["Zod__schema410"];
             };
         };
@@ -20920,7 +20926,7 @@ export interface components {
              *       "rules": []
              *     }
              */
-            targeting: components["schemas"]["Zod__schema458"];
+            targeting: components["schemas"]["Zod__schema460"];
             /** @default {} */
             schedule: {
                 startAt?: number;
@@ -21031,7 +21037,7 @@ export interface components {
             /** @default [] */
             policy: {
                 label: string;
-                targeting: components["schemas"]["Zod__schema458"];
+                targeting: components["schemas"]["Zod__schema460"];
                 variantId: string;
             }[];
         };
@@ -22626,6 +22632,8 @@ export interface components {
                         mutedBackground?: string;
                         accentBackground?: string;
                         ring?: string;
+                        choiceSelectedBg?: string;
+                        choiceSelectedText?: string;
                     };
                     background?: components["schemas"]["Zod__schema399"];
                     /** Format: uri */
@@ -22657,6 +22665,8 @@ export interface components {
                     mutedBackground?: string;
                     accentBackground?: string;
                     ring?: string;
+                    choiceSelectedBg?: string;
+                    choiceSelectedText?: string;
                 };
                 dark?: {
                     colors?: {
@@ -22674,6 +22684,8 @@ export interface components {
                         mutedBackground?: string;
                         accentBackground?: string;
                         ring?: string;
+                        choiceSelectedBg?: string;
+                        choiceSelectedText?: string;
                     };
                     surface?: string;
                     progress?: {
@@ -22681,7 +22693,7 @@ export interface components {
                         track?: string;
                     };
                     parts?: components["schemas"]["Zod__schema410"];
-                    tokens?: components["schemas"]["Zod__schema429"];
+                    tokens?: components["schemas"]["Zod__schema431"];
                     background?: {
                         /** @enum {string} */
                         kind?: "solid" | "gradient" | "image" | "video";
@@ -22877,7 +22889,7 @@ export interface components {
                 /** @enum {string} */
                 buttonAlign?: "start" | "center" | "end";
                 mobileButtonPin?: boolean;
-                tokens?: components["schemas"]["Zod__schema429"];
+                tokens?: components["schemas"]["Zod__schema431"];
                 parts?: components["schemas"]["Zod__schema410"];
             };
         };
@@ -24502,6 +24514,7 @@ export interface components {
             free?: boolean;
             priceLabel?: string;
             badge?: string;
+            highlight?: boolean;
             response?: string;
             visibleWhen?: components["schemas"]["Zod__schema20"];
             required?: boolean;
@@ -26915,6 +26928,129 @@ export interface components {
             };
         };
         Zod__schema458: {
+            /**
+             * @default all
+             * @enum {string}
+             */
+            match: "all" | "any";
+            /** @default [] */
+            rules: {
+                attr: string;
+                /** @enum {string} */
+                op: "eq" | "neq" | "in" | "nin" | "gt" | "gte" | "lt" | "lte" | "contains" | "exists" | "vgte" | "vlt";
+                value?: string | number | boolean | (string | number)[];
+            }[];
+        };
+        Zod__schema431: {
+            titleSize?: number;
+            descSize?: number;
+            answerSize?: number;
+            choiceSize?: number;
+            buttonSize?: number;
+            welcomeTitleSize?: number;
+            welcomeDescSize?: number;
+            endingTitleSize?: number;
+            endingDescSize?: number;
+            helperSize?: number;
+            numberSize?: number;
+            brandSize?: number;
+            headingLineHeight?: number;
+            bodyLineHeight?: number;
+            headingLetterSpacing?: number;
+            bodyLetterSpacing?: number;
+            titleWeight?: number;
+            welcomeTitleWeight?: number;
+            bodyWeight?: number;
+            buttonWeight?: number;
+            /** @enum {string} */
+            buttonTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            /** @enum {string} */
+            labelTransform?: "none" | "uppercase" | "lowercase" | "capitalize";
+            contentMaxWidth?: number;
+            /** @enum {string} */
+            contentAlign?: "top" | "center" | "bottom";
+            contentOffsetY?: number;
+            gapQuestion?: number;
+            gapChoices?: number;
+            gapFields?: number;
+            pagePaddingX?: number;
+            pagePaddingY?: number;
+            cardPadding?: number;
+            splitMediaPct?: number;
+            inputHeight?: number;
+            inputMaxWidth?: number;
+            selectMaxWidth?: number;
+            selectRadius?: number;
+            inputPadX?: number;
+            inputPadY?: number;
+            inputBorderWidth?: number;
+            underlineThickness?: number;
+            choicePadX?: number;
+            choicePadY?: number;
+            choiceMinHeight?: number;
+            choiceBorderWidth?: number;
+            choiceRadius?: number;
+            iconStroke?: number;
+            keyBadgeSize?: number;
+            keyBadgeRadius?: number;
+            buttonHeight?: number;
+            buttonPadX?: number;
+            buttonRadius?: number;
+            buttonBorderWidth?: number;
+            /** @enum {string} */
+            buttonShadow?: "none" | "sm" | "md" | "lg";
+            welcomeMediaWidth?: number;
+            welcomeMediaWidthPct?: number;
+            welcomeMediaHeight?: number;
+            welcomeMediaRadius?: number;
+            mediaRadius?: number;
+            /** @enum {string} */
+            imageChoiceAspect?: "square" | "portrait" | "landscape" | "wide" | "auto";
+            tilePadding?: number;
+            progressThickness?: number;
+            progressSegments?: number;
+            /** @enum {string} */
+            progressPosition?: "top" | "bottom";
+            statementGlyphSize?: number;
+            /** @enum {string} */
+            statementGlyphPosition?: "top" | "gutter";
+            imageChoiceHeight?: number;
+            tileMinWidth?: number;
+            coverTitleColor?: string;
+            questionTitleColor?: string;
+            sectionTitleColor?: string;
+            requiredColor?: string;
+            coverCardColor?: string;
+            coverTextColor?: string;
+            headerRuleColor?: string;
+            headerBandColor?: string;
+            priceColor?: string;
+            endingTitleColor?: string;
+            choiceSelectedBg?: string;
+            choiceSelectedText?: string;
+            choiceSelectedOpacity?: number;
+            mobile?: {
+                titleSize?: number;
+                descSize?: number;
+                answerSize?: number;
+                choiceSize?: number;
+                buttonSize?: number;
+                welcomeTitleSize?: number;
+                welcomeDescSize?: number;
+                endingTitleSize?: number;
+                endingDescSize?: number;
+                helperSize?: number;
+                gapQuestion?: number;
+                gapChoices?: number;
+                gapFields?: number;
+                pagePaddingX?: number;
+                pagePaddingY?: number;
+                inputHeight?: number;
+                choiceMinHeight?: number;
+                buttonHeight?: number;
+            };
+        };
+        Zod__schema460: {
             /**
              * @default all
              * @enum {string}
