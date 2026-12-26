@@ -1,6 +1,6 @@
 {
   "name": "@formizeflow/sdk",
-  "version": "0.4.17",
+  "version": "0.4.18",
   "description": "Typed client for the FormFlow REST API: forms, submissions, experiments, onboarding decisions and webhook verification.",
   "license": "MIT",
   "repository": {
