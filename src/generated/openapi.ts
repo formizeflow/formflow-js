@@ -14064,6 +14064,14 @@ export interface components {
             scaleCell?: components["schemas"]["ZodPartStyle"];
             scaleCellSelected?: components["schemas"]["ZodPartStyle"];
             link?: components["schemas"]["ZodPartStyle"];
+            choiceCardTitle?: components["schemas"]["ZodPartStyle"];
+            choiceCardPrice?: components["schemas"]["ZodPartStyle"];
+            choiceCardPer?: components["schemas"]["ZodPartStyle"];
+            choiceCardDescription?: components["schemas"]["ZodPartStyle"];
+            choiceCardFeatures?: components["schemas"]["ZodPartStyle"];
+            choiceRibbon?: components["schemas"]["ZodPartStyle"];
+            choiceSkeleton?: components["schemas"]["ZodPartStyle"];
+            hostSlot?: components["schemas"]["ZodPartStyle"];
             badge?: components["schemas"]["ZodPartStyle"];
             error?: components["schemas"]["ZodPartStyle"];
             datePick?: components["schemas"]["ZodPartStyle"];
@@ -19755,6 +19763,14 @@ export interface components {
                     scaleCell?: components["schemas"]["ZodPartStyle"];
                     scaleCellSelected?: components["schemas"]["ZodPartStyle"];
                     link?: components["schemas"]["ZodPartStyle"];
+                    choiceCardTitle?: components["schemas"]["ZodPartStyle"];
+                    choiceCardPrice?: components["schemas"]["ZodPartStyle"];
+                    choiceCardPer?: components["schemas"]["ZodPartStyle"];
+                    choiceCardDescription?: components["schemas"]["ZodPartStyle"];
+                    choiceCardFeatures?: components["schemas"]["ZodPartStyle"];
+                    choiceRibbon?: components["schemas"]["ZodPartStyle"];
+                    choiceSkeleton?: components["schemas"]["ZodPartStyle"];
+                    hostSlot?: components["schemas"]["ZodPartStyle"];
                     badge?: components["schemas"]["ZodPartStyle"];
                     error?: components["schemas"]["ZodPartStyle"];
                     datePick?: components["schemas"]["ZodPartStyle"];
@@ -20853,7 +20869,11 @@ export interface components {
                 /** @enum {string} */
                 buttonWidth?: "auto" | "full";
                 /** @enum {string} */
-                buttonAlign?: "start" | "center" | "end";
+                buttonAlign?: "start" | "center" | "end" | "between";
+                /** @enum {string} */
+                buttonOrder?: "back-next" | "next-back";
+                /** @enum {string} */
+                mobileButtonOrder?: "back-next" | "next-back" | "next-back-stacked";
                 mobileButtonPin?: boolean;
                 tokens?: components["schemas"]["Zod__schema431"];
                 parts?: components["schemas"]["Zod__schema410"];
@@ -21789,6 +21809,14 @@ export interface components {
                     scaleCell?: components["schemas"]["ZodPartStyle"];
                     scaleCellSelected?: components["schemas"]["ZodPartStyle"];
                     link?: components["schemas"]["ZodPartStyle"];
+                    choiceCardTitle?: components["schemas"]["ZodPartStyle"];
+                    choiceCardPrice?: components["schemas"]["ZodPartStyle"];
+                    choiceCardPer?: components["schemas"]["ZodPartStyle"];
+                    choiceCardDescription?: components["schemas"]["ZodPartStyle"];
+                    choiceCardFeatures?: components["schemas"]["ZodPartStyle"];
+                    choiceRibbon?: components["schemas"]["ZodPartStyle"];
+                    choiceSkeleton?: components["schemas"]["ZodPartStyle"];
+                    hostSlot?: components["schemas"]["ZodPartStyle"];
                     badge?: components["schemas"]["ZodPartStyle"];
                     error?: components["schemas"]["ZodPartStyle"];
                     datePick?: components["schemas"]["ZodPartStyle"];
@@ -22887,7 +22915,11 @@ export interface components {
                 /** @enum {string} */
                 buttonWidth?: "auto" | "full";
                 /** @enum {string} */
-                buttonAlign?: "start" | "center" | "end";
+                buttonAlign?: "start" | "center" | "end" | "between";
+                /** @enum {string} */
+                buttonOrder?: "back-next" | "next-back";
+                /** @enum {string} */
+                mobileButtonOrder?: "back-next" | "next-back" | "next-back-stacked";
                 mobileButtonPin?: boolean;
                 tokens?: components["schemas"]["Zod__schema431"];
                 parts?: components["schemas"]["Zod__schema410"];
@@ -23837,6 +23869,8 @@ export interface components {
             waitingText?: string;
             height?: number;
             contentUrl?: string;
+            waitForReady?: boolean;
+            readyTimeoutMs?: number;
         };
         Zod__schema295: string | number | boolean | null | unknown[] | {
             [key: string]: unknown;
@@ -25194,6 +25228,10 @@ export interface components {
             url: string;
             ttlSeconds?: number;
             dependsOn?: string[];
+            skeleton?: {
+                count?: number;
+                height?: number;
+            };
         };
         Zod__schema301: number | false;
         Zod__schema313: {
@@ -26763,6 +26801,17 @@ export interface components {
             scaleCell?: components["schemas"]["ZodPartStyle"];
             scaleCellSelected?: components["schemas"]["ZodPartStyle"];
             link?: components["schemas"]["ZodPartStyle"];
+            choiceCardTitle?: components["schemas"]["ZodPartStyle"];
+            choiceCardPrice?: components["schemas"]["ZodPartStyle"];
+            choiceCardPer?: components["schemas"]["ZodPartStyle"];
+            choiceCardDescription?: components["schemas"]["ZodPartStyle"];
+            choiceCardFeatures?: components["schemas"]["ZodPartStyle"];
+            choiceRibbon?: components["schemas"]["ZodPartStyle"];
+            choiceSkeleton?: components["schemas"]["ZodPartStyle"];
+            hostSlot?: components["schemas"]["ZodPartStyle"];
+            stepLabel?: components["schemas"]["ZodPartStyle"];
+            reviewLabel?: components["schemas"]["ZodPartStyle"];
+            reviewValue?: components["schemas"]["ZodPartStyle"];
             badge?: components["schemas"]["ZodPartStyle"];
             button?: components["schemas"]["ZodPartStyle"];
             buttonSecondary?: components["schemas"]["ZodPartStyle"];
