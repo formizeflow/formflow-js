@@ -21090,6 +21090,7 @@ export interface components {
                 hover?: "subtle" | "bold" | "none";
                 /** @enum {string} */
                 press?: "scale" | "none";
+                highContrast?: boolean | "auto";
                 progressTint?: {
                     from: string;
                     to: string;
@@ -23391,6 +23392,7 @@ export interface components {
                 hover?: "subtle" | "bold" | "none";
                 /** @enum {string} */
                 press?: "scale" | "none";
+                highContrast?: boolean | "auto";
                 progressTint?: {
                     from: string;
                     to: string;

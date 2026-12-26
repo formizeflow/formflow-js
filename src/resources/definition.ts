@@ -732,7 +732,7 @@ export type Theme = {
   /** Per-element motion; easing: "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out". */
   motionElements?: Partial<Record<"loader" | "step" | "height" | "card" | "tick" | "focus" | "button" | "error", { enabled?: boolean; duration?: number; easing?: string; delay?: number }>>;
   /** Hover feedback (mouse only), default subtle; press feedback, default scale. */
-  hover?: "subtle" | "bold" | "none"; press?: "scale" | "none";
+  hover?: "subtle" | "bold" | "none"; press?: "scale" | "none"; highContrast?: boolean | "auto";
   /** The colour moves from `from` to `to` (hex) as progress goes 0 to 100%: the page background or the accent colour (default). */
   progressTint?: { from: string; to: string; target?: "background" | "accent" };
   /** In the respondent's local time between darkFrom and darkTo ("HH:MM", may cross midnight) the form uses its dark palette. Needs no location. */
