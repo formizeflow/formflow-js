@@ -10,7 +10,7 @@ export type FieldType =
   | "star_rating" | "rating" | "nps" | "emoji_rating" | "slider" | "csat" | "ces" | "opinion_scale"
   | "file_upload" | "product" | "quantity" | "coupon" | "payment" | "order_summary" | "donation"
   | "hidden" | "calculated" | "consent" | "legal" | "signature" | "appointment" | "location" | "barcode" | "statement" | "custom" | "ai_followup" | "ai_interview" | "repeating_group"
-  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "tags" | "host_step";
+  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "tags" | "host_step" | "host_value";
 
 export type MediaLayout = "stack" | "split_left" | "split_right" | "wallpaper" | "float_left" | "float_right";
 export type Media = {
@@ -112,6 +112,8 @@ export interface FieldDefinition {
   buttonLabel?: string;
   /** Advance on select (true) or wait for Next (false); overrides settings.autoAdvance for this field. */
   autoAdvance?: boolean;
+  /** Text boxes: what Enter does; overrides settings.enterKey. */
+  enterKey?: "next" | "submit" | "newline" | "none";
   /** Answer-driven copy: the answer of fieldId (a choice id) picks the title, description and buttonLabel. */
   copyBy?: CopyBy;
   trackAnalytics?: boolean;
@@ -188,6 +190,13 @@ export interface FieldDefinition {
   autocomplete?: boolean;
   /** Choice fields. */
   choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles" | "cards";
+  columnFit?: "labels" | "exact";
+  /** Plan cards (round 21): badge row, equal heights, row alignment, part order, badge and tick positions. */
+  badgeRow?: "auto" | "reserve" | "collapse" | { base?: "auto" | "reserve" | "collapse"; mobile?: "auto" | "reserve" | "collapse" };
+  equalHeight?: boolean; choiceAlign?: "rows" | "top";
+  choiceParts?: ("badge" | "title" | "price" | "description" | "features")[];
+  badgePosition?: "above" | "inline-title" | "top-left" | "top-right" | "overlap-border";
+  choiceTickPosition?: "top-right" | "top-left" | "none";
   /** cards layout: ISO currency for choice prices, or free text beside them. */
   currency?: string;
   priceLabel?: string;
@@ -200,7 +209,7 @@ export interface FieldDefinition {
   /** Logo or image size in tile choices, 16-128 px. */
   imageSize?: number;
   /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
-  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[] };
+  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[]; skeleton?: { count?: number; height?: number; columns?: number; animation?: "pulse" | "shimmer" | "none" } };
   /** Applied after the source: ids in this order first. */ choiceOrder?: string[];
   /** Applied after the source: only these ids. */ choiceFilter?: string[];
   /** columns layout: across (default) or down (top to bottom per column) */
@@ -284,6 +293,11 @@ export interface FieldDefinition {
   reorderable?: boolean;
   /** host_step: a step whose content the host draws (widget onStepEnter / completeStep). required defaults to true; waitingText shows while the host has not finished; height reserves px for the host's content (default 200). The answer is what completeStep was given ({ done: true } when empty). Apps pass it with formflow_fallback. */
   waitingText?: string;
+  minHeight?: number; maxHeight?: number; focusable?: boolean;
+  contentSandbox?: ("allow-scripts" | "allow-same-origin" | "allow-forms" | "allow-popups" | "allow-popups-to-escape-sandbox" | "allow-downloads" | "allow-modals")[];
+  contentAllow?: ("camera" | "microphone" | "clipboard-write" | "payment" | "fullscreen" | "geolocation")[];
+  /** host_value: data only the host page sets, never drawn. */
+  valueType?: "string" | "number" | "boolean" | "json"; validate?: { pattern?: string; enum?: string[]; min?: number; max?: number; maxLength?: number };
   /** file_upload: open the camera on phones. */
   capture?: "user" | "environment";
   /** Choice fields: id of a shared option list that replaces `choices` when served (keep one placeholder choice). file_upload recordings: transcribe them; reuseConsentFieldId names the consent field that allows a public embed. */
@@ -308,12 +322,13 @@ export type Section = {
   repeatFor?: string;
   titlePlacement?: "inside" | "above";
   /** group = all fields on one screen in question modes. */
-  layout?: "default" | "group";
+  layout?: "default" | "group" | "single" | "two-column" | "split";
   collapsible?: boolean; defaultOpen?: boolean; tint?: string; stickyHeader?: boolean;
   /** Hide this section's heading (the description stays). */
   hideTitle?: boolean;
   /** Short label in a progress stepper; default the section title. */
   stepLabel?: string;
+  nextLabel?: string; backLabel?: string; skipLabel?: string; nextBusyLabel?: string;
   /** Page blocks (testimonial, stat, logos, guarantee, text, ...) at the top and at the bottom of this section; `place` is ignored. Patchable per variant. */
   header?: PageBlock[]; footer?: PageBlock[];
   /** Short form of header (place "before", default) and footer (place "after") blocks: stat { value, label }, logos { items: ["ebay", "poshmark"] } (marketplace names, image urls or { url, alt }), testimonial { quote, name, role, rotate, more }, guarantee { icon, text }. Patchable per variant. */
@@ -330,8 +345,8 @@ export type Section = {
   copyBy?: CopyBy;
   /** Page layouts: the section's fields inside one card. */
   card?: boolean;
-  /** Page layouts: equal columns (1-4) for fields without their own width. */
-  columns?: number;
+  /** Page layouts: equal columns (1-6, or per width) for fields without their own width. */
+  columns?: number | { base?: number; sm?: number; lg?: number };
   /** Page layouts: text alignment of the section. */
   align?: "left" | "center" | "right";
   /** Style of this section only: card, sectionTitle, sectionDescription plus every field part. */
@@ -373,6 +388,9 @@ export type PartStyleBase = {
   /** container parts: stage, screen, card, header, fieldCard, choice */
   flexDirection?: "row" | "column" | "row-reverse" | "column-reverse"; alignItems?: "start" | "center" | "end" | "stretch"; alignSelf?: "start" | "center" | "end" | "stretch"; justifyContent?: "start" | "center" | "end" | "between" | "around" | "evenly";
   fontFamily?: string; fontSize?: number; fontWeight?: number; fontStyle?: "normal" | "italic" | "oblique"; fontVariant?: "normal" | "small-caps";
+  fontVariantNumeric?: "normal" | "tabular-nums" | "lining-nums" | "oldstyle-nums" | "proportional-nums";
+  /** Quoted OpenType tags, at most 6: '"tnum" 1, "ss01"'. */
+  fontFeatureSettings?: string;
   /** Variable font axes -> font-variation-settings: wght 100-1000, wdth 25-200, opsz 6-144, slnt -20-0. Allowed inside `when` and `at`. */
   fontVariation?: { wght?: number; wdth?: number; opsz?: number; slnt?: number };
   letterSpacing?: number; wordSpacing?: number;
@@ -523,6 +541,7 @@ export type FormSettings = {
   stepper?: Theme["progress"];
   /** multi_step: the server POSTs the answers so far to this https url when a section is completed (signed); reply { ok, hidden?, values? } or { errors?, message?, action? } */ stepWebhook?: { url: string; sections?: string[]; timeoutMs?: number; failure?: "open" | "closed" };
   /** the server POSTs the answers before the final submit is stored (signed); reply { ok, ending? } or { errors?, message?, action? } */ finalizeWebhook?: { url: string; timeoutMs?: number; failure?: "open" | "closed" };
+  dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; liveRegion?: "polite" | "assertive" | "off"; skipLink?: boolean;
   showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
@@ -537,6 +556,7 @@ export type FormSettings = {
   randomizeSections?: boolean;
   /** Sticky list of section titles on long page forms. */
   toc?: { enabled?: boolean; title?: string };
+  aside?: { position?: "right" | "bottom"; sticky?: boolean; content?: "summary" | "host" };
   /** A short message once progress passes each percent. */
   milestones?: { percent: number; message: string }[];
   /** Order total on the submit button. */
@@ -546,7 +566,7 @@ export type FormSettings = {
   /** Assessment integrity: tab switches are stored on the response; lock or auto-submit after maxSwitches. */
   lockedQuiz?: { enabled?: boolean; maxSwitches?: number; action?: "log" | "lock" | "submit"; message?: string };
   requireIdentity?: boolean; randomizeFieldOrder?: boolean;
-  locale?: string; noTranslate?: boolean; anonymous?: boolean; resultsSummary?: boolean; submitLabel?: string; captcha?: boolean; honeypot?: boolean;
+  locale?: string; noTranslate?: boolean; anonymous?: boolean; resultsSummary?: boolean; submitLabel?: string; pending?: { label?: string; spinner?: boolean }; captcha?: boolean; honeypot?: boolean;
   showQuestionNumbers?: boolean; showTimeToComplete?: boolean; autoAdvance?: boolean; hotkeys?: boolean;
   /** Question number format (1. | 1) | 1 | Q1 | Q1. | (1) | A. | a) | i.), first number (0-9999) and position (inline, above the title, or hung in the left margin). */
   numbering?: { format?: "1." | "1)" | "1" | "Q1" | "Q1." | "(1)" | "A." | "a)" | "i."; start?: number; position?: "inline" | "above" | "gutter" };
@@ -611,6 +631,7 @@ export type FormSettings = {
   landing?: { heading: string; body?: string; heroImageUrl?: string };
   navStyle?: "chevrons" | "pager" | "link" | "arrow" | "none"; pagerMobile?: "pager" | "button";
   showTitle?: boolean; showStepLabel?: boolean; showEnterHint?: boolean; showOkIcon?: boolean;
+  hideNav?: boolean; enterKey?: "next" | "submit" | "newline" | "none";
   nextLabel?: string; timeHint?: string; confirmAnswers?: boolean; swipeNavigation?: boolean;
   brandPosition?: "left" | "center" | "right" | "corner"; brandStyle?: "badge" | "chip" | "pill" | "text";
   /** One image held across every screen. */
@@ -664,7 +685,7 @@ export type Theme = {
   background?: ThemeBackground; alignment?: "left" | "center";
   /** xs is the doc scale (16-20px titles). */
   questionSize?: "xs" | "sm" | "md" | "lg" | "xl"; answerColor?: string;
-  fontSource?: "system" | "google"; logoPlacement?: "top_left" | "top_center" | "top_right" | "none"; defaultMediaLayout?: MediaLayout;
+  fontSource?: "system" | "google" | "url"; fontFiles?: { url: string; weight?: number | string; style?: "normal" | "italic" }[]; fontDisplay?: "swap" | "optional" | "block" | "fallback"; fontPreload?: boolean; fallbackStack?: string[]; fontMetrics?: { sizeAdjust?: number; ascentOverride?: number; descentOverride?: number; lineGapOverride?: number }; scale?: { space?: number; radius?: number; type?: number }; logoPlacement?: "top_left" | "top_center" | "top_right" | "none"; defaultMediaLayout?: MediaLayout;
   /** Self-hosted faces (https or /api/media urls). Reference the family in `font` / `headingFont`. */
   customFonts?: { family: string; url: string; weight?: number; style?: "normal" | "italic" }[];
   logoSize?: number; /** Logo pinned to its screen corner, out of the page flow. */ logoFixed?: boolean; headingWeight?: number;
@@ -697,7 +718,7 @@ export type Theme = {
   actionRows?: { stackBelow?: number | false; stackedButtons?: "row" | "column"; buttonsAlign?: "end" | "start" | "stretch" };
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
-  nav?: { style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
+  nav?: { sticky?: "none" | "mobile" | "always"; nextDisabledUntilValid?: boolean; disabledHint?: string; /** arrow, chevron, none or an inline SVG */ nextIcon?: string; backIcon?: string; iconPosition?: "start" | "end"; iconSize?: number; hideNextOnAutoAdvance?: boolean; style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
   progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string | false; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; layout?: "inline" | "bar"; compactBelow?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number; preCompleted?: { label: string }[]; display?: "steps" | "percent" | "bar"; countHidden?: boolean; minutesLeft?: boolean };
   numberStyle?: "arrow" | "badge" | "none";
   numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
@@ -705,6 +726,13 @@ export type Theme = {
   buttonIcon?: "check" | "arrow" | "none";
   choiceSelected?: "tint" | "solid";
   motion?: "none" | "subtle" | "lively";
+  buttonOrder?: "back-next" | "next-back"; mobileButtonOrder?: "back-next" | "next-back" | "next-back-stacked";
+  minTarget?: number; respectReducedMotion?: boolean;
+  motionPresets?: { errorShake?: boolean; successTick?: boolean; selectPop?: boolean };
+  /** Per-element motion; easing: "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out". */
+  motionElements?: Partial<Record<"loader" | "step" | "height" | "card" | "tick" | "focus" | "button" | "error", { enabled?: boolean; duration?: number; easing?: string; delay?: number }>>;
+  /** Hover feedback (mouse only), default subtle; press feedback, default scale. */
+  hover?: "subtle" | "bold" | "none"; press?: "scale" | "none";
   /** The colour moves from `from` to `to` (hex) as progress goes 0 to 100%: the page background or the accent colour (default). */
   progressTint?: { from: string; to: string; target?: "background" | "accent" };
   /** In the respondent's local time between darkFrom and darkTo ("HH:MM", may cross midnight) the form uses its dark palette. Needs no location. */
@@ -721,7 +749,7 @@ export type Theme = {
   statementStyle?: "quote" | "rule" | "plain" | "glyph";
   errorStyle?: "inline" | "strip" | "band" | "toast";
   buttonWidth?: "auto" | "full";
-  buttonAlign?: "start" | "center" | "end";
+  buttonAlign?: "start" | "center" | "end" | "between";
   /** Phones: the cover start button is pinned to the bottom edge at full width. */
   mobileButtonPin?: boolean;
   /** Per-part styles layered over presets and tokens: page, stage, screen, card, fieldCard, header, title, description, sectionTitle, questionTitle, input, choice, choiceSelected, button, progress, error... */
@@ -746,6 +774,9 @@ export type FormDefinition = {
   settings?: FormSettings;
   /** Saved workspace theme (thm_...), live-linked: editing the theme restyles the form without a republish. `theme` merges on top. */
   themeId?: string;
+  /** Preview only: options by field id, and host replies; never sent to respondents. */
+  previewChoices?: Record<string, { id: string; label: string; value?: string }[]>;
+  previewReplies?: { step?: Record<string, { ok: boolean; [k: string]: unknown }>; finalize?: { ok: boolean; [k: string]: unknown }; validate?: Record<string, { ok: boolean; [k: string]: unknown }> };
   theme?: ThemeOverrides;
   /** Up to 20 rules: while `when` holds for the live answers, `theme` merges over the base theme; later rules win. */
   themeRules?: ThemeRule[];

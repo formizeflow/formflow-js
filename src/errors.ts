@@ -1,6 +1,6 @@
 export type ErrorCode =
   | "bad_request" | "validation_failed" | "unauthenticated" | "forbidden" | "not_found" | "conflict" | "rate_limited"
-  | "previews_pending" | "entitlement_exceeded" | "payload_too_large" | "unsupported" | "integration_error" | "internal";
+  | "previews_pending" | "invalid_shape" | "entitlement_exceeded" | "payload_too_large" | "unsupported" | "integration_error" | "internal";
 
 export class FormFlowError extends Error {
   constructor(public readonly status: number, public readonly code: ErrorCode | string, message: string, public readonly details?: unknown, public readonly requestId?: string) {

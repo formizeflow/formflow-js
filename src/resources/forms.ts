@@ -81,6 +81,10 @@ export class FormsResource {
   /** Throws ValidationError whose `details.issues` lists the blocking problems. */
   /** A token that opens the form's draft in an embed (`previewToken`) or at `url`; nothing a draft session submits is stored. */
   previewToken(id: string, body: { ttlSeconds?: number; uid?: string } = {}, o?: RequestOptions) { return this.h.data<{ token: string; expiresAt: number; url: string }>("POST", `/forms/${id}/preview-token`, { body, ...o }); }
+  /** Unknown keys your callbacks returned in the last 7 days (stepWebhook, finalizeWebhook, server choices). */
+  callbackWarnings(id: string, o?: RequestOptions) { return this.h.data<{ warnings: { source: string; paths: string[]; at: number }[] }>("GET", `/forms/${id}/callback-warnings`, o); }
+  /** Effective theme after defaults, dark merge and breakpoints. */
+  resolvedTheme(id: string, q: { scheme?: "light" | "dark"; width?: number } = {}, o?: RequestOptions) { return this.h.data<Record<string, unknown>>("GET", `/forms/${id}/resolved-theme?scheme=${q.scheme ?? "light"}${q.width ? `&width=${q.width}` : ""}`, o); }
   publish(id: string, { force, ...o }: RequestOptions & { force?: boolean } = {}) { return this.h.data<PublishResult>("POST", `/forms/${id}/publish`, { body: force ? { force } : {}, ...o }); }
   /** Dry run of a public submit against the published (default) or draft definition: nothing is stored, sent or charged; `skipped` lists the checks it cannot run. */
   validateSubmission(id: string, body: { answers: Record<string, unknown>; attributes?: Record<string, string | number | boolean>; urlParams?: Record<string, string>; version?: "draft" | "published" }, o?: RequestOptions) { return this.h.data<{ ok: boolean; errors: { path: string; code: string; message: string; max?: number }[]; skipped: string[] }>("POST", `/forms/${id}/validate-submission`, { body, ...o }); }
