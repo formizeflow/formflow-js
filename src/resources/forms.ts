@@ -16,6 +16,8 @@ export type Form = {
 /** An unresolved pair (a colour that cannot be measured) carries only scheme, pair, key and `unresolved`. */
 export type ContrastPair = { scheme: "light" | "dark"; pair: string; key: string; unresolved?: true; fg?: string; bg?: string; ratio?: number; required?: number; level?: "AA" | "AAA"; passes?: boolean; criterion?: "1.4.3" | "1.4.6" | "1.4.11" | "2.4.13"; suggestion?: string | null; note?: string };
 export type ContrastReport = { level: "AA" | "AAA"; pairs: ContrastPair[]; failures: number; unresolved: number };
+type FilmstripStage = "choices" | "step" | "validate" | "finalize";
+export type FilmstripOptions = { width?: number; scheme?: "light" | "dark"; /** phases to hold for delayMs; an array is sent comma separated */ slow?: FilmstripStage[]; delayMs?: number; intervalMs?: number; frames?: number; state?: "error" | `error:${FilmstripStage | "load"}`; reducedMotion?: boolean; /** your page's embed options (transparent, expectedHeight, loader, theme...); loaderHtml is refused */ options?: Record<string, unknown> };
 export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; /** updatedAt of the linked saved theme when this version was published; null when none or a preset. */ themeRevision?: number | null; publishedBy: string; createdAt: number };
 export type CreateFormInput = { name: string; definition?: FormDefinition; templateId?: string; folderId?: string; slug?: string };
 /** A whole definition, or a partial one: top-level keys optional, sections only need their `id`. */
@@ -84,6 +86,11 @@ export class FormsResource {
   /** Throws ValidationError whose `details.issues` lists the blocking problems. */
   /** A token that opens the form's draft in an embed (`previewToken`) or at `url`; nothing a draft session submits is stored. */
   previewToken(id: string, body: { ttlSeconds?: number; uid?: string } = {}, o?: RequestOptions) { return this.h.data<{ token: string; expiresAt: number; url: string }>("POST", `/forms/${id}/preview-token`, { body, ...o }); }
+  /** The draft loading in an embed: one PNG (base64) and frame height every `intervalMs`. Takes a while; 10 captures a minute, cached 10 minutes. */
+  filmstrip(id: string, q: FilmstripOptions = {}, o?: RequestOptions) {
+    const s = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, typeof v === "boolean" ? (v ? "1" : "0") : k === "options" ? JSON.stringify(v) : String(v)]));
+    return this.h.data<{ width: number; scheme: "light" | "dark"; frames: { t: number; height: number; png: string }[] }>("GET", `/forms/${id}/filmstrip${s.size ? `?${s}` : ""}`, o);
+  }
   /** Unknown keys your callbacks returned in the last 7 days (stepWebhook, finalizeWebhook, server choices). */
   callbackWarnings(id: string, o?: RequestOptions) { return this.h.data<{ warnings: { source: string; paths: string[]; at: number }[] }>("GET", `/forms/${id}/callback-warnings`, o); }
   /** WCAG 2.2 contrast of every text, border, focus and selected pair of the draft theme, with the theme key to change and a passing colour. */

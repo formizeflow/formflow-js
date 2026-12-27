@@ -209,7 +209,7 @@ export interface FieldDefinition {
   /** Logo or image size in tile choices, 16-128 px. */
   imageSize?: number;
   /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
-  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[]; skeleton?: { count?: number; height?: number; columns?: number; animation?: "pulse" | "shimmer" | "none"; shape?: { type: "title" | "price" | "text" | "feature"; width?: number | string; height?: number; count?: number }[]; minVisibleMs?: number; transition?: "crossfade" | "none"; transitionMs?: number; holdHeight?: boolean } };
+  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[]; skeleton?: { count?: number; height?: number | { base?: number; mobile?: number }; gap?: number | "scale"; columns?: number; animation?: "pulse" | "shimmer" | "none"; shape?: { type: "title" | "price" | "text" | "feature"; width?: number | string; height?: number; count?: number }[]; minVisibleMs?: number; transition?: "crossfade" | "none"; transitionMs?: number; holdHeight?: boolean } };
   /** Applied after the source: ids in this order first. */ choiceOrder?: string[];
   /** Applied after the source: only these ids. */ choiceFilter?: string[];
   /** columns layout: across (default) or down (top to bottom per column) */
@@ -293,6 +293,8 @@ export interface FieldDefinition {
   reorderable?: boolean;
   /** host_step: a step whose content the host draws (widget onStepEnter / completeStep). required defaults to true; waitingText shows while the host has not finished; height reserves px for the host's content (default 200). The answer is what completeStep was given ({ done: true } when empty). Apps pass it with formflow_fallback. */
   waitingText?: string;
+  /** host_step: "content" sizes the slot from the element registered with info.setContent(el); default "fixed". */
+  reserve?: "fixed" | "content";
   minHeight?: number; maxHeight?: number; focusable?: boolean;
   contentSandbox?: ("allow-scripts" | "allow-same-origin" | "allow-forms" | "allow-popups" | "allow-popups-to-escape-sandbox" | "allow-downloads" | "allow-modals")[];
   contentAllow?: ("camera" | "microphone" | "clipboard-write" | "payment" | "fullscreen" | "geolocation")[];
@@ -323,6 +325,8 @@ export type Section = {
   /** Show this section once per choice picked in that field; answers are keyed <fieldId>__<itemId>. */
   repeatFor?: string;
   titlePlacement?: "inside" | "above";
+  /** How this section comes on (multi_step and one-question modes); unset = theme.transition. */
+  transition?: "none" | "fade" | "slide" | "height"; transitionMs?: number;
   /** group = all fields on one screen in question modes. */
   layout?: "default" | "group" | "single" | "two-column" | "split";
   collapsible?: boolean; defaultOpen?: boolean; tint?: string; stickyHeader?: boolean;
@@ -544,7 +548,7 @@ export type FormSettings = {
   /** multi_step: the server POSTs the answers so far to this https url when a section is completed (signed); reply { ok, hidden?, values? } or { errors?, message?, action? } */ stepWebhook?: { url: string; sections?: string[]; timeoutMs?: number; failure?: "open" | "closed" };
   /** the server POSTs the answers before the final submit is stored (signed); reply { ok, ending? } or { errors?, message?, action? } */ finalizeWebhook?: { url: string; timeoutMs?: number; failure?: "open" | "closed" };
   dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; liveRegion?: "polite" | "assertive" | "off"; contrastCheck?: "off" | "AA" | "AAA"; skipLink?: boolean;
-  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
+  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; /** The review step: extra rows, and printButton (default off) for a Print button. */ review?: { rows?: { label: string; value: string }[]; printButton?: boolean }; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
   closeAt?: string; maxResponses?: number; oneResponsePerRespondent?: boolean;
@@ -683,7 +687,7 @@ export type Theme = {
   iconStroke?: number;
   font?: string; headingFont?: string; fontSize?: "sm" | "md" | "lg"; radius?: number; spacing?: "compact" | "normal" | "relaxed";
   buttonStyle?: "solid" | "outline" | "pill"; fieldStyle?: "outline" | "filled" | "underline";
-  logoUrl?: string; backgroundImageUrl?: string; transition?: "none" | "fade" | "slide"; colorScheme?: "light" | "dark" | "auto"; customCss?: string;
+  logoUrl?: string; backgroundImageUrl?: string; transition?: "none" | "fade" | "slide"; colorScheme?: "light" | "dark" | "auto"; /** Embeds: transparent frame root and body. */ transparentBackdrop?: boolean; customCss?: string;
   background?: ThemeBackground; alignment?: "left" | "center";
   /** xs is the doc scale (16-20px titles). */
   questionSize?: "xs" | "sm" | "md" | "lg" | "xl"; answerColor?: string;
