@@ -2,6 +2,7 @@ export * from "./client";
 export * from "./errors";
 export { verifyWebhookSignature, signWebhookPayload } from "./webhooks";
 export * from "./webhook-events";
+export type { Changelog, ChangelogEntry } from "./resources/changelog";
 export { signSubmissionToken, verifySubmissionToken, signHiddenValues, verifyHiddenValues, SUBMISSION_TOKEN_TTL_SEC, type SubmissionTokenClaims, type TokenChoice } from "./tokens";
 export { form, choices, FormBuilder } from "./builder";
 export * from "./resources/definition";

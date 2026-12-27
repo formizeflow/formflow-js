@@ -22,6 +22,7 @@ import { LibraryResource } from "./resources/library";
 import { DistributionResource } from "./resources/distribution";
 import { ProgramsResource } from "./resources/programs";
 import { AdminResource } from "./resources/admin";
+import { ChangelogResource } from "./resources/changelog";
 
 export { DEFAULT_VERSION };
 export type { ClientOptions, ListParams, Page, RequestOptions } from "./core";
@@ -53,12 +54,15 @@ export class FormFlowClient {
   readonly programs: ProgramsResource;
   /** Audiences, tags, team templates, org security, roles, groups, brand kit, domain join, partner provisioning. */
   readonly admin: AdminResource;
+  /** The public change feed and its email opt-in. */
+  readonly changelog: ChangelogResource;
   /** Respondent endpoints (no API key). */
   readonly public: PublicClient;
 
   constructor(o: ClientOptions) {
     this.http = new HttpClient(o);
     this.forms = new FormsResource(this.http);
+    this.changelog = new ChangelogResource(this.http);
     this.submissions = new SubmissionsResource(this.http);
     this.themes = new ThemesResource(this.http);
     this.templates = new TemplatesResource(this.http);

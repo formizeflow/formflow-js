@@ -13,6 +13,9 @@ export type Form = {
   /** The form's editor in the dashboard. */
   dashboardUrl: string;
 };
+/** An unresolved pair (a colour that cannot be measured) carries only scheme, pair, key and `unresolved`. */
+export type ContrastPair = { scheme: "light" | "dark"; pair: string; key: string; unresolved?: true; fg?: string; bg?: string; ratio?: number; required?: number; level?: "AA" | "AAA"; passes?: boolean; criterion?: "1.4.3" | "1.4.6" | "1.4.11" | "2.4.13"; suggestion?: string | null; note?: string };
+export type ContrastReport = { level: "AA" | "AAA"; pairs: ContrastPair[]; failures: number; unresolved: number };
 export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; /** updatedAt of the linked saved theme when this version was published; null when none or a preset. */ themeRevision?: number | null; publishedBy: string; createdAt: number };
 export type CreateFormInput = { name: string; definition?: FormDefinition; templateId?: string; folderId?: string; slug?: string };
 /** A whole definition, or a partial one: top-level keys optional, sections only need their `id`. */
@@ -83,6 +86,8 @@ export class FormsResource {
   previewToken(id: string, body: { ttlSeconds?: number; uid?: string } = {}, o?: RequestOptions) { return this.h.data<{ token: string; expiresAt: number; url: string }>("POST", `/forms/${id}/preview-token`, { body, ...o }); }
   /** Unknown keys your callbacks returned in the last 7 days (stepWebhook, finalizeWebhook, server choices). */
   callbackWarnings(id: string, o?: RequestOptions) { return this.h.data<{ warnings: { source: string; paths: string[]; at: number }[] }>("GET", `/forms/${id}/callback-warnings`, o); }
+  /** WCAG 2.2 contrast of every text, border, focus and selected pair of the draft theme, with the theme key to change and a passing colour. */
+  contrast(id: string, q: { scheme?: "light" | "dark" | "both"; level?: "AA" | "AAA" } = {}, o?: RequestOptions) { return this.h.data<ContrastReport>("GET", `/forms/${id}/contrast?scheme=${q.scheme ?? "both"}${q.level ? `&level=${q.level}` : ""}`, o); }
   /** Effective theme after defaults, dark merge and breakpoints. */
   resolvedTheme(id: string, q: { scheme?: "light" | "dark"; width?: number } = {}, o?: RequestOptions) { return this.h.data<Record<string, unknown>>("GET", `/forms/${id}/resolved-theme?scheme=${q.scheme ?? "light"}${q.width ? `&width=${q.width}` : ""}`, o); }
   publish(id: string, { force, ...o }: RequestOptions & { force?: boolean } = {}) { return this.h.data<PublishResult>("POST", `/forms/${id}/publish`, { body: force ? { force } : {}, ...o }); }

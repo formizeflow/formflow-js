@@ -194,7 +194,7 @@ export interface FieldDefinition {
   /** Plan cards (round 21): badge row, equal heights, row alignment, part order, badge and tick positions. */
   badgeRow?: "auto" | "reserve" | "collapse" | { base?: "auto" | "reserve" | "collapse"; mobile?: "auto" | "reserve" | "collapse" };
   equalHeight?: boolean; choiceAlign?: "rows" | "top";
-  choiceParts?: ("badge" | "title" | "price" | "description" | "features")[];
+  choiceParts?: ("badge" | "title" | "price" | "description" | "features")[] | { base?: ("badge" | "title" | "price" | "description" | "features")[]; mobile?: ("badge" | "title" | "price" | "description" | "features")[] };
   badgePosition?: "above" | "inline-title" | "top-left" | "top-right" | "overlap-border";
   choiceTickPosition?: "top-right" | "top-left" | "none";
   /** cards layout: ISO currency for choice prices, or free text beside them. */
@@ -209,7 +209,7 @@ export interface FieldDefinition {
   /** Logo or image size in tile choices, 16-128 px. */
   imageSize?: number;
   /** Choices from a live attribute (JSON array of { id, label, imageUrl?, icon? }) or an https URL fetched at load; the static choices are the fallback. */
-  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[]; skeleton?: { count?: number; height?: number; columns?: number; animation?: "pulse" | "shimmer" | "none" } };
+  choicesSource?: { kind: "attribute"; name: string } | { kind: "url"; url: string; path?: string; map?: { id?: string; label?: string; imageUrl?: string } } | { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[]; skeleton?: { count?: number; height?: number; columns?: number; animation?: "pulse" | "shimmer" | "none"; shape?: { type: "title" | "price" | "text" | "feature"; width?: number | string; height?: number; count?: number }[]; minVisibleMs?: number; transition?: "crossfade" | "none"; transitionMs?: number; holdHeight?: boolean } };
   /** Applied after the source: ids in this order first. */ choiceOrder?: string[];
   /** Applied after the source: only these ids. */ choiceFilter?: string[];
   /** columns layout: across (default) or down (top to bottom per column) */
@@ -296,6 +296,8 @@ export interface FieldDefinition {
   minHeight?: number; maxHeight?: number; focusable?: boolean;
   contentSandbox?: ("allow-scripts" | "allow-same-origin" | "allow-forms" | "allow-popups" | "allow-popups-to-escape-sandbox" | "allow-downloads" | "allow-modals")[];
   contentAllow?: ("camera" | "microphone" | "clipboard-write" | "payment" | "fullscreen" | "geolocation")[];
+  /** host_step, preview only (never sent to respondents): previewHtml (up to 20000 characters, drawn in a sandboxed frame without scripts) or previewUrl (https, framed) stands in for what your page draws; previewHtml wins. */
+  previewHtml?: string; previewUrl?: string;
   /** host_value: data only the host page sets, never drawn. */
   valueType?: "string" | "number" | "boolean" | "json"; validate?: { pattern?: string; enum?: string[]; min?: number; max?: number; maxLength?: number };
   /** file_upload: open the camera on phones. */
@@ -541,7 +543,7 @@ export type FormSettings = {
   stepper?: Theme["progress"];
   /** multi_step: the server POSTs the answers so far to this https url when a section is completed (signed); reply { ok, hidden?, values? } or { errors?, message?, action? } */ stepWebhook?: { url: string; sections?: string[]; timeoutMs?: number; failure?: "open" | "closed" };
   /** the server POSTs the answers before the final submit is stored (signed); reply { ok, ending? } or { errors?, message?, action? } */ finalizeWebhook?: { url: string; timeoutMs?: number; failure?: "open" | "closed" };
-  dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; liveRegion?: "polite" | "assertive" | "off"; skipLink?: boolean;
+  dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; liveRegion?: "polite" | "assertive" | "off"; contrastCheck?: "off" | "AA" | "AAA"; skipLink?: boolean;
   showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
@@ -685,7 +687,7 @@ export type Theme = {
   background?: ThemeBackground; alignment?: "left" | "center";
   /** xs is the doc scale (16-20px titles). */
   questionSize?: "xs" | "sm" | "md" | "lg" | "xl"; answerColor?: string;
-  fontSource?: "system" | "google" | "url"; fontFiles?: { url: string; weight?: number | string; style?: "normal" | "italic" }[]; fontDisplay?: "swap" | "optional" | "block" | "fallback"; fontPreload?: boolean; fallbackStack?: string[]; fontMetrics?: { sizeAdjust?: number; ascentOverride?: number; descentOverride?: number; lineGapOverride?: number }; scale?: { space?: number; radius?: number; type?: number }; logoPlacement?: "top_left" | "top_center" | "top_right" | "none"; defaultMediaLayout?: MediaLayout;
+  fontSource?: "system" | "google" | "url" | "preset"; fontPreset?: "system" | "inter" | "geist" | "ibm-plex" | "source-serif" | "fraunces" | "jetbrains-mono"; fontFiles?: { url: string; weight?: number | string; style?: "normal" | "italic" }[]; fontDisplay?: "swap" | "optional" | "block" | "fallback"; fontPreload?: boolean; fallbackStack?: string[]; fontMetrics?: { sizeAdjust?: number; ascentOverride?: number; descentOverride?: number; lineGapOverride?: number }; scale?: { space?: number; radius?: number; type?: number }; logoPlacement?: "top_left" | "top_center" | "top_right" | "none"; defaultMediaLayout?: MediaLayout;
   /** Self-hosted faces (https or /api/media urls). Reference the family in `font` / `headingFont`. */
   customFonts?: { family: string; url: string; weight?: number; style?: "normal" | "italic" }[];
   logoSize?: number; /** Logo pinned to its screen corner, out of the page flow. */ logoFixed?: boolean; headingWeight?: number;
