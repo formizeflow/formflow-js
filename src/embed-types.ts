@@ -183,6 +183,8 @@ export type EmbedOptions = {
     gap?: number | "scale";
     /** How the loader gives way to the form. "instant" (default): removed once the form's first section has painted. "crossfade": the form fades in under the loader over fadeMs, then the loader is removed (a see-through loader is removed first). "fade-out": the loader fades out over the visible form (the behaviour up to 2.7.19). */
     handoff?: "instant" | "crossfade" | "fade-out";
+    /** When the loader goes: "painted" (default), as soon as the form is drawn, while its script still loads (early taps and typing are kept), or "ready", once the script runs. */
+    until?: "painted" | "ready";
     /** Loader options used on frames up to 640px wide, laid over these. */
     mobile?: Record<string, unknown>;
     /** Loader options by frame width in px; every matching entry applies in order, after `mobile`. Read once, when the loader is created. */
@@ -477,7 +479,7 @@ export type EmbedWidget = {
 };
 export interface FormFlowGlobal {
   /** The running embed.js version; the same number is in /embed/<version>.js, the address that never changes (immutable cache). /embed.js is the newest build, cached 5 minutes. */
-  version: "2.7.21";
+  version: "2.7.22";
   /** Statistics consent. Forwarded events are held until a grant; a decline drops them. */
   setConsent(c: boolean | { statistics: boolean }): void;
   init(opts?: { baseUrl?: string; workspace?: string; widget?: EmbedOptions }): void;

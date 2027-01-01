@@ -30927,6 +30927,11 @@ export interface components {
                 /** @description Setting any of these three shows a message and a Retry button (reloads the frame) when the form is not ready in time. timeoutMs defaults to 10000. */
                 timeoutMs?: number;
                 timeoutText?: string;
+                /**
+                 * @description When the loader goes: "painted" (default), as soon as the form is drawn, while its script still loads (early taps and typing are kept), or "ready", once the script runs.
+                 * @enum {string}
+                 */
+                until?: "painted" | "ready";
                 /** @description Loader text (loaderHtml, timeoutText, Retry) uses your container's computed font-family, applied once the page's fonts are loaded (waits 300ms at most). Bars paint at once. Default false. */
                 waitForFonts?: boolean;
             };
