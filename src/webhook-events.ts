@@ -33,6 +33,8 @@ export type WebhookEvent =
   | Envelope<"member.removed", { membershipId: string; userId: string; role: string; organizationId: string }>
   | Envelope<"member.role_changed", { membershipId: string; userId: string; from: string; to: string; organizationId: string }>
   | Envelope<"payment.status_changed", { submissionId: string; formId?: string; paymentStatus: string; [k: string]: unknown }>
+  | Envelope<"payment.succeeded", { submissionId: string; formId: string; paymentId: string; provider: string; reference?: string; amountMinor: number; currency: string; paidAt: number; testMode: boolean }>
+  | Envelope<"callback.failure_spike", { formId: string; callback: "choices" | "step" | "finalize" | "validateUrl"; windowSeconds: number; calls: number; failures: number; failureRate: number; threshold: number; requestIds: string[] }>
   | Envelope<"workflow.completed", { workflowId?: string; runId?: string; [k: string]: unknown }>
   | Envelope<"workflow.failed", { workflowId?: string; runId?: string; error?: string; [k: string]: unknown }>
   | Envelope<"experiment.started", ExperimentEventData>

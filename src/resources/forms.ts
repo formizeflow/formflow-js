@@ -13,11 +13,24 @@ export type Form = {
   /** The form's editor in the dashboard. */
   dashboardUrl: string;
 };
-/** An unresolved pair (a colour that cannot be measured) carries only scheme, pair, key and `unresolved`. */
-export type ContrastPair = { scheme: "light" | "dark"; pair: string; key: string; unresolved?: true; fg?: string; bg?: string; ratio?: number; required?: number; level?: "AA" | "AAA"; passes?: boolean; criterion?: "1.4.3" | "1.4.6" | "1.4.11" | "2.4.13"; suggestion?: string | null; note?: string };
+/** `passes` is true only when measured and passing; `resolved: false` rows have null fg, bg and ratio. `advisory` rows are not counted in `failures`. `part`/`themeKey` come with `parts: true`. */
+export type ContrastPair = { scheme: "light" | "dark"; pair: string; key: string; passes: boolean; resolved: boolean; advisory: boolean; fg: string | null; bg: string | null; ratio: number | null; required: number; level: "AA" | "AAA"; criterion: "1.4.3" | "1.4.6" | "1.4.11" | "2.4.13"; suggestion: string | null; note?: string; unresolved?: true; part?: string | null; themeKey?: string };
 export type ContrastReport = { level: "AA" | "AAA"; pairs: ContrastPair[]; failures: number; unresolved: number };
+export type PerfReport = {
+  profile: "mid-mobile" | "desktop"; width: number; passes: boolean; warnings: string[];
+  checks: { id: string; value: number | null; budget: number; passes: boolean; where?: string }[];
+  embedJsGzipBytes: number; frameJsBytes: number; frameCssBytes: number;
+  load: { firstPaintMs: number | null; interactiveMs: number | null; cls: number; frameCls: number; reservedHeight: number | null; measuredHeight: number; reservedVsMeasuredPct: number | null };
+  steps: { step: string; height: number; cls: number; frameCls: number }[];
+  choiceLoads: { fieldId: string; cls: number }[];
+};
 type FilmstripStage = "choices" | "step" | "validate" | "finalize";
-export type FilmstripOptions = { width?: number; scheme?: "light" | "dark"; /** phases to hold for delayMs; an array is sent comma separated */ slow?: FilmstripStage[]; delayMs?: number; intervalMs?: number; frames?: number; state?: "error" | `error:${FilmstripStage | "load"}`; reducedMotion?: boolean; /** your page's embed options (transparent, expectedHeight, loader, theme...); loaderHtml is refused */ options?: Record<string, unknown> };
+export type FilmstripOptions = { width?: number; scheme?: "light" | "dark"; /** phases to hold for delayMs; an array is sent comma separated */ slow?: FilmstripStage[]; delayMs?: number; intervalMs?: number; frames?: number; state?: "error" | `error:${FilmstripStage | "load"}`; reducedMotion?: boolean; /** "all": every section and the review step; the reply is then { steps: [{ step, frames }] } */ steps?: "first" | "all"; /** declarative walk, at most 50; the reply is then grouped by step */ actions?: ({ click: "choice"; index: number } | { click: "next" | "back" } | { fill: { fieldId: string; value: string | number | boolean | string[] } } | { wait: number })[]; /** your page's embed options (transparent, expectedHeight, loader, theme...); loaderHtml is refused */ options?: Record<string, unknown> };
+export type MeasureReport = { widths: number[]; schemes: ("light" | "dark")[]; steps: { id: string; title: string }[]; /** sections behind a condition that an empty form does not show: not measured */ skipped: { id: string; title: string }[]; /** step null = the first screen; height null = the frame never settled */ heights: { width: number; scheme: "light" | "dark"; step: string | null; height: number | null }[] };
+export type PathView = { views: number; starts: number; completed: number; steps: { id: string; label: string; reached: number; completed: number; dropOff: number | null; medianMs: number | null; errorRate: number | null }[] };
+export type PathFunnel = PathView & { byDevice: Record<string, PathView>; byScheme: Record<string, PathView>; kind: "measured" | "estimated"; caveats: string[] };
+export type CallbackStats = { calls: number; failures: number; failureRate: number | null; p50Ms: number | null; p95Ms: number | null };
+export type CallbackHealth = { windows: Record<"24h" | "7d", Record<"choices" | "step" | "finalize" | "validateUrl", CallbackStats>>; failures: { requestId: string; callback: string; fieldId?: string; attempt: number; status: number | null; error: string | null; latencyMs: number; at: string }[]; caveats?: string[] };
 export type FormVersion = { id: string; formId: string; version: number; definition?: FormDefinition; theme?: Record<string, unknown>; /** updatedAt of the linked saved theme when this version was published; null when none or a preset. */ themeRevision?: number | null; publishedBy: string; createdAt: number };
 export type CreateFormInput = { name: string; definition?: FormDefinition; templateId?: string; folderId?: string; slug?: string };
 /** A whole definition, or a partial one: top-level keys optional, sections only need their `id`. */
@@ -31,11 +44,19 @@ export type UpdateFormInput = {
 };
 export type ListFormsParams = ListParams & { status?: FormStatus; folderId?: string; q?: string; tag?: string };
 /** `unchanged: true`: the draft equals the live version, so that version is returned and nothing was created. */
-export type PublishResult = { form: Form; version: FormVersion; warnings: DefinitionIssue[]; unchanged: boolean };
+export type KeyChange = { key: string; from?: unknown; to?: unknown };
+export type ListDiff = { added: { id: string; label?: string }[]; removed: { id: string; label?: string }[]; changed: { id: string; label?: string; keys: string[] }[] };
+export type PublishDiff = { fields: ListDiff; sections: ListDiff; logic: ListDiff; endings: ListDiff; theme: { changed: KeyChange[] }; settings: { changed: KeyChange[] }; form: { changed: KeyChange[] }; summary: string[] };
+export type PublishResult = { form: Form; version: FormVersion; versionNumber: number; warnings: DefinitionIssue[]; unchanged: boolean; /** Against the version that was live. */ diff: PublishDiff };
+/** `version` is the live one (null when nothing is live); `versionNumber` is what a publish would give. */
+export type PublishDryRun = Omit<PublishResult, "version"> & { dryRun: true; version: FormVersion | null; experiment?: { id: string; name: string } };
+export type FormVersionEntry = FormVersion & { publishedAt: number; by: string; live: boolean; summary: string[] };
+export type ReleaseOptions = { force?: boolean; /** Also replace the editor draft. */ updateDraft?: boolean };
+export type Staging = { definition: FormDefinition; updatedAt: number; updatedBy: string };
 export type UpsertFormInput = { name?: string; definition: FormDefinition; folderId?: string; /** Publish only if the definition changed. */ publish?: boolean; /** Needed to publish a change to an arm of a running experiment. */ force?: boolean; /** Report changes, experiment and issues; save nothing. */ dryRun?: boolean };
 export type PublishChange = { kind: "added" | "removed" | "modified"; target: "field" | "section" | "rule" | "ending" | "setting"; id: string; label?: string; path: string; /** modified: the keys that differ (`type` = retyped, `fieldIds` = fields moved). */ changedKeys?: string[]; /** Answers or behaviour can be lost. */ destructive: boolean; reason?: string };
 /** `form` is null only on a dryRun for a slug that does not exist yet. */
-export type UpsertFormResult = { form: Form | null; created: boolean; /** A new version was created. */ published: boolean; /** Nothing changed. */ unchanged: boolean; /** What differs from the published version (the draft when nothing is published). */ changes: PublishChange[]; /** The running experiment this form is an arm of: a publish then needs force. */ experiment?: { id: string; name: string }; dryRun?: true; /** Definition keys that were dropped (no such option there), e.g. "definition.fields[3].columnsSmall". */ ignored?: string[]; /** dryRun: the publish checks. */ issues?: { severity: "error" | "warning"; code: string; message: string; path?: string }[] };
+export type UpsertFormResult = { form: Form | null; created: boolean; /** A new version was created. */ published: boolean; /** Nothing changed. */ unchanged: boolean; /** What differs from the published version (the draft when nothing is published). */ changes: PublishChange[]; /** The running experiment this form is an arm of: a publish then needs force. */ experiment?: { id: string; name: string }; dryRun?: true; /** Only with `publish: true`. */ diff?: PublishDiff; /** Definition keys that were dropped (no such option there), e.g. "definition.fields[3].columnsSmall". */ ignored?: string[]; /** dryRun: the publish checks. */ issues?: { severity: "error" | "warning"; code: string; message: string; path?: string }[] };
 export type ImportInput = { format: "formflow" | "typeform" | "csv" | "surveymonkey" | "tally" | "paperform" | "wpforms" | "gravity" | "sheet-header" | "question-list" | "xlsx" | "docx"; /** xlsx and docx: base64 string. */ data: unknown; name?: string; create?: boolean };
 export type ImportResult = { definition: FormDefinition; report: { imported: number; unsupported: { item: string; reason: string }[] }; form?: Form };
 export type ShareLinks = {
@@ -65,8 +86,6 @@ export type DraftOperation =
 export type OperationsResult = { form: Form; applied: number; issues: DefinitionIssue[] };
 
 export type FormComment = components["schemas"]["FormComment"];
-/** Config as code: an identity helper that types a form's `PUT /forms/by-slug` body. Use `.mjs` (or "type": "module") for the file that imports it. */
-export const defineForm = <T extends UpsertFormInput & { slug: string }>(f: T): T => f;
 export class FormsResource {
   constructor(private readonly h: HttpClient) {}
 
@@ -88,23 +107,59 @@ export class FormsResource {
   previewToken(id: string, body: { ttlSeconds?: number; uid?: string } = {}, o?: RequestOptions) { return this.h.data<{ token: string; expiresAt: number; url: string }>("POST", `/forms/${id}/preview-token`, { body, ...o }); }
   /** The draft loading in an embed: one PNG (base64) and frame height every `intervalMs`. Takes a while; 10 captures a minute, cached 10 minutes. */
   filmstrip(id: string, q: FilmstripOptions = {}, o?: RequestOptions) {
-    const s = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, typeof v === "boolean" ? (v ? "1" : "0") : k === "options" ? JSON.stringify(v) : String(v)]));
-    return this.h.data<{ width: number; scheme: "light" | "dark"; frames: { t: number; height: number; png: string }[] }>("GET", `/forms/${id}/filmstrip${s.size ? `?${s}` : ""}`, o);
+    const s = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, typeof v === "boolean" ? (v ? "1" : "0") : k === "options" || k === "actions" ? JSON.stringify(v) : String(v)]));
+    return this.h.data<{ width: number; scheme: "light" | "dark"; frames?: { t: number; height: number; png: string }[]; steps?: { step: string | null; frames: { t: number; height: number; png: string }[] }[] }>("GET", `/forms/${id}/filmstrip${s.size ? `?${s}` : ""}`, o);
+  }
+  /** Sizes, first paint, interactive, layout shift per step and reserved against measured height of the draft, checked against the published budgets. Takes a while; 6 a minute, cached 10 minutes. */
+  perf(id: string, q: { profile?: "mid-mobile" | "desktop"; options?: Record<string, unknown> } = {}, o?: RequestOptions) {
+    const s = new URLSearchParams({ ...(q.profile ? { profile: q.profile } : {}), ...(q.options ? { options: JSON.stringify(q.options) } : {}) });
+    return this.h.data<PerfReport>("GET", `/forms/${id}/perf${s.size ? `?${s}` : ""}`, o);
+  }
+  /** Settled frame height in px of the first screen and of each step, per frame width and scheme, measured in a headless browser on the draft. Takes a while; 6 a minute, cached 10 minutes. */
+  measure(id: string, q: { widths?: number[]; scheme?: "light" | "dark" | "both"; options?: Record<string, unknown> } = {}, o?: RequestOptions) {
+    const s = new URLSearchParams({ ...(q.widths ? { widths: q.widths.join(",") } : {}), ...(q.scheme ? { scheme: q.scheme } : {}), ...(q.options ? { options: JSON.stringify(q.options) } : {}) });
+    return this.h.data<MeasureReport>("GET", `/forms/${id}/measure${s.size ? `?${s}` : ""}`, o);
   }
   /** Unknown keys your callbacks returned in the last 7 days (stepWebhook, finalizeWebhook, server choices). */
   callbackWarnings(id: string, o?: RequestOptions) { return this.h.data<{ warnings: { source: string; paths: string[]; at: number }[] }>("GET", `/forms/${id}/callback-warnings`, o); }
+  /** Views, starts, per step completes, drop-off, median time and error rate, split by device and colour scheme. Default window: 30 days. */
+  funnel(id: string, q: { from?: number; to?: number; versionId?: string; device?: string; scheme?: "light" | "dark" | "unknown" } = {}, o?: RequestOptions) {
+    const s = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
+    return this.h.data<PathFunnel>("GET", `/forms/${id}/funnel${s.size ? `?${s}` : ""}`, o);
+  }
+  /** Latency and failure rate of your callbacks over 24 hours and 7 days, plus the last 50 failures with request ids. */
+  health(id: string, o?: RequestOptions) { return this.h.data<CallbackHealth>("GET", `/forms/${id}/health`, o); }
   /** WCAG 2.2 contrast of every text, border, focus and selected pair of the draft theme, with the theme key to change and a passing colour. */
-  contrast(id: string, q: { scheme?: "light" | "dark" | "both"; level?: "AA" | "AAA" } = {}, o?: RequestOptions) { return this.h.data<ContrastReport>("GET", `/forms/${id}/contrast?scheme=${q.scheme ?? "both"}${q.level ? `&level=${q.level}` : ""}`, o); }
+  contrast(id: string, q: { scheme?: "light" | "dark" | "both"; level?: "AA" | "AAA"; parts?: boolean } = {}, o?: RequestOptions) { return this.h.data<ContrastReport>("GET", `/forms/${id}/contrast?scheme=${q.scheme ?? "both"}${q.level ? `&level=${q.level}` : ""}${q.parts ? "&parts=1" : ""}`, o); }
+  /** axe-core violations (WCAG A and AA) on each step of the draft; the form must have been published once. */
+  a11y(id: string, q: { width?: number; scheme?: "light" | "dark" } = {}, o?: RequestOptions) {
+    return this.h.data<{ width: number; scheme: "light" | "dark"; violations: number; steps: { step: string | null; title: string; checked: boolean; violations: { id: string; impact: string | null; help: string; helpUrl: string; nodes: { target: string; summary: string }[] }[] }[]; skipped: { id: string; title: string }[] }>("GET", `/forms/${id}/a11y?width=${q.width ?? 390}&scheme=${q.scheme ?? "light"}`, o);
+  }
   /** Effective theme after defaults, dark merge and breakpoints. */
   resolvedTheme(id: string, q: { scheme?: "light" | "dark"; width?: number } = {}, o?: RequestOptions) { return this.h.data<Record<string, unknown>>("GET", `/forms/${id}/resolved-theme?scheme=${q.scheme ?? "light"}${q.width ? `&width=${q.width}` : ""}`, o); }
-  publish(id: string, { force, ...o }: RequestOptions & { force?: boolean } = {}) { return this.h.data<PublishResult>("POST", `/forms/${id}/publish`, { body: force ? { force } : {}, ...o }); }
+  /** `dryRun` runs the checks and returns the diff without publishing. */
+  publish(id: string, o: RequestOptions & { force?: boolean; dryRun: true }): Promise<PublishDryRun>;
+  publish(id: string, o?: RequestOptions & { force?: boolean }): Promise<PublishResult>;
+  publish(id: string, { force, dryRun, ...o }: RequestOptions & { force?: boolean; dryRun?: boolean } = {}): Promise<PublishResult | PublishDryRun> { return this.h.data<PublishResult | PublishDryRun>("POST", `/forms/${id}/publish`, { body: { ...(force ? { force } : {}), ...(dryRun ? { dryRun } : {}) }, ...o }); }
+  /** Publishes an earlier version as a new version. */
+  rollback(id: string, body: ReleaseOptions & { versionId: string; dryRun?: boolean }, o?: RequestOptions) { return this.h.data<(PublishResult | PublishDryRun) & { rolledBackTo: { versionId: string; version: number } }>("POST", `/forms/${id}/rollback`, { body, ...o }); }
+  readonly channels = {
+    staging: {
+      get: (id: string, o?: RequestOptions) => this.h.data<{ staging: Staging | null }>("GET", `/forms/${id}/channels/staging`, o),
+      put: (id: string, definition: FormDefinition, o?: RequestOptions) => this.h.data<{ staging: Staging; diff: PublishDiff; warnings: DefinitionIssue[]; ignored: string[] }>("PUT", `/forms/${id}/channels/staging`, { body: { definition }, ...o }),
+      delete: (id: string, o?: RequestOptions) => this.h.data<{ staging: null }>("DELETE", `/forms/${id}/channels/staging`, o),
+      promote: (id: string, body: ReleaseOptions & { dryRun?: boolean } = {}, o?: RequestOptions) => this.h.data<PublishResult | PublishDryRun>("POST", `/forms/${id}/channels/staging/promote`, { body, ...o }),
+    },
+  };
   /** Dry run of a public submit against the published (default) or draft definition: nothing is stored, sent or charged; `skipped` lists the checks it cannot run. */
   validateSubmission(id: string, body: { answers: Record<string, unknown>; attributes?: Record<string, string | number | boolean>; urlParams?: Record<string, string>; version?: "draft" | "published" }, o?: RequestOptions) { return this.h.data<{ ok: boolean; errors: { path: string; code: string; message: string; max?: number }[]; skipped: string[] }>("POST", `/forms/${id}/validate-submission`, { body, ...o }); }
   /** Idempotent create-or-update of the draft by slug (global slugs); with `publish: true` publishes only when the definition changed. */
   upsertBySlug(slug: string, body: UpsertFormInput, o?: RequestOptions) { return this.h.data<UpsertFormResult>("PUT", `/forms/by-slug/${encodeURIComponent(slug)}`, { body, ...o }); }
   /** The theme the draft would publish with right now (workspace default, saved theme, brand kit and inline overrides merged; CSS sanitized). */
   theme(id: string, o?: RequestOptions) { return this.h.data<ThemeOverrides>("GET", `/forms/${id}/theme`, o); }
-  versions(id: string, o?: RequestOptions) { return this.h.data<FormVersion[]>("GET", `/forms/${id}/versions`, o); }
+  /** Every version, newest first. */
+  versions(id: string, o?: RequestOptions) { return this.h.data<FormVersionEntry[]>("GET", `/forms/${id}/versions`, o); }
+  versionsPage(id: string, q: ListParams = { limit: 25 }, o?: RequestOptions) { return this.h.page<FormVersionEntry>(`/forms/${id}/versions`, q, o); }
   version(id: string, version: number, o?: RequestOptions) { return this.h.data<FormVersion>("GET", `/forms/${id}/versions/${version}`, o); }
   import(body: ImportInput, o?: RequestOptions) { return this.h.data<ImportResult>("POST", "/forms/import", { body, ...o }); }
   /** Hosted URL, QR code and embed snippets. */

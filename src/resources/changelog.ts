@@ -5,7 +5,9 @@ export type ChangelogEntry = {
   version: string; apiVersion: string; date: string; keysAdded: string[]; keysDeprecated: string[]; notes: string; docs: string;
   customerAsk?: { round: string; title: string };
 };
-export type Changelog = { embedVersion: string; apiVersion: string; entries: ChangelogEntry[] };
+/** Subresource Integrity of that version's embed.js (absent for builds older than 2.7.9): <script src=origin+path integrity=... crossorigin="anonymous">. */
+export type EmbedSri = { sri?: { path: string; integrity: string } };
+export type Changelog = { embedVersion: string; apiVersion: string; entries: (ChangelogEntry & EmbedSri)[] };
 
 export class ChangelogResource {
   constructor(private readonly h: HttpClient) {}

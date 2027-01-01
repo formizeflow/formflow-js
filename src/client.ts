@@ -88,7 +88,7 @@ export class FormFlowClient {
   }
 
   /** Checks a definition without saving it: validation issues and the key paths the API would silently strip. */
-  validate(kind: "form" | "theme" | "experiment", definition: unknown) { return this.http.data<{ valid: boolean; issues: { path: string; message: string }[]; unknownKeys: string[] }>("POST", "/validate", { body: { kind, definition } }); }
+  validate(kind: "form" | "theme" | "experiment", definition: unknown) { return this.http.data<{ valid: boolean; issues: { path: string; message: string }[]; unknownKeys: string[]; didYouMean: Record<string, string> }>("POST", "/validate", { body: { kind, definition } }); }
   /** Escape hatch for endpoints without a typed method. */
   request<T = unknown>(method: string, path: string, init?: { query?: object; body?: unknown; signal?: AbortSignal; idempotencyKey?: string }) { return this.http.request<T>(method, path, init); }
   /** Auto-paginate any list endpoint. */

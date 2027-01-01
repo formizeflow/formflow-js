@@ -1,4 +1,8 @@
 /** Form definition types (mirror of the server model; keep in sync with openapi.json components.schemas). */
+export type ChoiceLayoutValue = "stack" | "columns" | "hug" | "flow" | "tiles" | "cards" | "carousel";
+/** A value per frame width: mobile is 640px and below; matching `at` entries (inclusive px) win, later over earlier. */
+export type PerWidth<T> = { base?: T; mobile?: T; at?: { min?: number; max?: number; value: T }[] };
+
 export type CopyBy = { fieldId: string; map: Record<string, { title?: string; description?: string; buttonLabel?: string }> };
 /** Skip / exit-intent prompt: `url` offers open `url`, `app_action` offers ask the host for action `name`, `remind` lets the visitor leave and the response.skipped webhook carries the resume link. Answers are stored on the response and forwarded as formflow_exit_reason. */
 export type ExitIntercept = { survey?: { fieldId: string; question?: string; /** Omitted: later / not_now / unsure / other. */ choices?: { id: string; label: string }[] }; offers?: { label: string; action: "app_action" | "url" | "remind"; name?: string; url?: string }[]; showOnce?: boolean; /** onExitIntent only: "onSkip" uses settings.onSkip as it is. */ sameAs?: "onSkip" };
@@ -10,7 +14,7 @@ export type FieldType =
   | "star_rating" | "rating" | "nps" | "emoji_rating" | "slider" | "csat" | "ces" | "opinion_scale"
   | "file_upload" | "product" | "quantity" | "coupon" | "payment" | "order_summary" | "donation"
   | "hidden" | "calculated" | "consent" | "legal" | "signature" | "appointment" | "location" | "barcode" | "statement" | "custom" | "ai_followup" | "ai_interview" | "repeating_group"
-  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "tags" | "host_step" | "host_value";
+  | "divider" | "fill_blank" | "multi_text" | "color" | "contact" | "date_range" | "draw_image" | "click_map" | "maxdiff" | "id_check" | "person" | "app_action" | "media" | "list" | "tags" | "host_step" | "host_value" | "embed_block" | "date_picker";
 
 export type MediaLayout = "stack" | "split_left" | "split_right" | "wallpaper" | "float_left" | "float_right";
 export type Media = {
@@ -135,7 +139,7 @@ export interface FieldDefinition {
   /** short_text: entry "comb" draws one box per character (combCount 2-24, default 6; the answer is one string); fit "answer" sizes the box to the longest allowed answer (max_length or combCount) plus 2ch. */
   combCount?: number; fit?: "answer";
   /** location: mode "map_pin" shows a tile map (click, drag the pin, arrow keys, address search); the answer is { lat, lng, address? }. tileUrl needs {z}, {x}, {y} and https. */
-  mode?: "gps" | "map_pin";
+  mode?: "gps" | "map_pin" | "single-day";
   map?: { center?: { lat: number; lng: number }; zoom?: number; tileUrl?: string; searchUrl?: string; search?: boolean; attribution?: string };
   /** long_text: lined paper; color is a #rrggbb hex, lineHeight 16-60 px. */
   ruled?: { color?: string; lineHeight?: number };
@@ -189,7 +193,12 @@ export interface FieldDefinition {
   /** address: server-proxied suggestions; manual entry always works. */
   autocomplete?: boolean;
   /** Choice fields. */
-  choiceLayout?: "stack" | "columns" | "hug" | "flow" | "tiles" | "cards";
+  /** One value, or { base, mobile, at: [{ min, max, value }] } by frame width. "carousel": plan cards in a swipeable row. */
+  choiceLayout?: ChoiceLayoutValue | PerWidth<ChoiceLayoutValue>;
+  /** Plan cards and carousel: "compact" = title and price on one row, features behind a toggle. */
+  choiceDensity?: "comfortable" | "compact" | PerWidth<"comfortable" | "compact">;
+  /** Carousel: peek 0-40 percent (default 12), dots (default true), arrows (default false). */
+  choiceCarousel?: { peek?: number; dots?: boolean; arrows?: boolean };
   columnFit?: "labels" | "exact";
   /** Plan cards (round 21): badge row, equal heights, row alignment, part order, badge and tick positions. */
   badgeRow?: "auto" | "reserve" | "collapse" | { base?: "auto" | "reserve" | "collapse"; mobile?: "auto" | "reserve" | "collapse" };
@@ -201,7 +210,7 @@ export interface FieldDefinition {
   currency?: string;
   priceLabel?: string;
   /** app_action: button, row, rows or tiles. single_choice and multiple_choice: alias of choiceLayout. */
-  layout?: "button" | "row" | "rows" | "tiles" | "stack" | "columns" | "hug" | "flow";
+  layout?: "button" | "row" | "rows" | "tiles" | "stack" | "columns" | "hug" | "flow" | "cards" | "carousel" | PerWidth<ChoiceLayoutValue>;
   /** Where the selected mark sits: top-right (filled circle with a check at the corner), left (before the label) or none. Overrides theme.choiceIndicator. */
   choiceIndicator?: "top-right" | "left" | "none";
   /** 1-6, or per breakpoint (sm from 640px, lg from 1024px). */
@@ -266,6 +275,16 @@ export interface FieldDefinition {
   /** long_text: formatting toolbar, stored as markdown. phone: extension box. integer and decimal: plus and minus buttons. */
   rich?: boolean; extension?: boolean; spinner?: boolean;
   /** date: separator between boxes, no weekends, blocked ISO dates, and day offsets from today (-7 = a week ago). time: min and max as HH:MM and a step in minutes. */
+  /** date picker (entry "calendar"; type "date_picker" is read as this): allowedDays or daysSource name the only days; timezone "UTC" makes today the UTC day and says so. mode is only "single-day". */
+  allowedDays?: string[];
+  daysSource?: { kind: "server"; url: string; ttlSeconds?: number; dependsOn?: string[] };
+  timezone?: "UTC";
+  /** embed_block: exactly one of url (https) or html. height is "auto" (default) or px (40 to 6000); waitForReady and readyTimeoutMs as on host_step. */
+  url?: string;
+  html?: string;
+  sandbox?: ("allow-scripts" | "allow-same-origin" | "allow-forms" | "allow-popups" | "allow-popups-to-escape-sandbox" | "allow-modals" | "allow-downloads" | "allow-top-navigation-by-user-activation")[];
+  allow?: string[];
+  summary?: string;
   separator?: "/" | "-" | "."; disableWeekends?: boolean; disabledDates?: string[]; minOffsetDays?: number; maxOffsetDays?: number; stepMinutes?: number;
   /** star_rating icon also accepts "number" and "custom" (with iconUrl). */
   iconUrl?: string;
@@ -295,11 +314,15 @@ export interface FieldDefinition {
   waitingText?: string;
   /** host_step: "content" sizes the slot from the element registered with info.setContent(el); default "fixed". */
   reserve?: "fixed" | "content";
+  /** host_step: "min" makes height a floor the slot grows from (implies reserve "content" unless set); default "fixed". */
+  heightMode?: "min" | "fixed";
   minHeight?: number; maxHeight?: number; focusable?: boolean;
   contentSandbox?: ("allow-scripts" | "allow-same-origin" | "allow-forms" | "allow-popups" | "allow-popups-to-escape-sandbox" | "allow-downloads" | "allow-modals")[];
   contentAllow?: ("camera" | "microphone" | "clipboard-write" | "payment" | "fullscreen" | "geolocation")[];
   /** host_step, preview only (never sent to respondents): previewHtml (up to 20000 characters, drawn in a sandboxed frame without scripts) or previewUrl (https, framed) stands in for what your page draws; previewHtml wins. */
   previewHtml?: string; previewUrl?: string;
+  /** host_value: shows the answer on the review step under this label. */
+  reviewLabel?: string; reviewFormat?: "text" | "date" | "datetime" | "currency" | "enum"; reviewCurrency?: string; reviewEnum?: Record<string, string>;
   /** host_value: data only the host page sets, never drawn. */
   valueType?: "string" | "number" | "boolean" | "json"; validate?: { pattern?: string; enum?: string[]; min?: number; max?: number; maxLength?: number };
   /** file_upload: open the camera on phones. */
@@ -328,7 +351,12 @@ export type Section = {
   /** How this section comes on (multi_step and one-question modes); unset = theme.transition. */
   transition?: "none" | "fade" | "slide" | "height"; transitionMs?: number;
   /** group = all fields on one screen in question modes. */
-  layout?: "default" | "group" | "single" | "two-column" | "split";
+  /** An object = a CSS grid of the section's fields: column counts (base under 640px, md from 640px, lg from 1024px), area rows and fieldId -> area. */
+  layout?: "default" | "group" | "single" | "two-column" | "split" | { columns: number | { base?: number; md?: number; lg?: number }; areas?: string[]; items?: Record<string, string> };
+  /** This section's own look over the form theme. */
+  theme?: { colors?: Partial<Theme["colors"]>; dark?: { colors?: Partial<Theme["colors"]>; parts?: PartStyles }; parts?: PartStyles; spacing?: "compact" | "normal" | "relaxed"; radius?: number; radii?: Theme["radii"]; choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain"; choiceLayout?: "hug" | "full" | "grid"; choiceIndicator?: "top-right" | "left" | "none"; keyHints?: boolean };
+  /** Cap and alignment of this section (px, 200-2400). */
+  width?: { max: number; align?: "left" | "center" };
   collapsible?: boolean; defaultOpen?: boolean; tint?: string; stickyHeader?: boolean;
   /** Hide this section's heading (the description stays). */
   hideTitle?: boolean;
@@ -442,12 +470,12 @@ export type PartStyle = PartStyleInner & {
   at?: PartStyleAt[];
 };
 export type PartName =
-  | "page" | "stage" | "screen" | "card" | "fieldCard" | "header" | "title" | "description" | "sectionTitle" | "sectionDescription" | "questionTitle" | "questionDescription"
+  | "helpText" | "requiredMarker" | "checkIcon" | "choiceCardFeature" | "skeletonCard" | "skeletonLine" | "reviewChange" | "backLink" | "toast" | "banner" | "endingBody" | "aside" | "page" | "stage" | "screen" | "card" | "fieldCard" | "header" | "title" | "description" | "sectionTitle" | "sectionDescription" | "questionTitle" | "questionDescription"
   | "number" | "required" | "input" | "placeholder" | "select" | "choice" | "choiceSelected" | "choiceLabel" | "choiceIndicator" | "choices" | "matrix" | "matrixColumnLabel" | "matrixRowLabel" | "matrixCell" | "matrixMark" | "scaleCell" | "scaleCellSelected" | "link" | "badge" | "button" | "buttonSecondary" | "actionButton" | "actionGroup" | "actionRow" | "actionIcon" | "actionStatus" | "actionButtons" | "actionRowStacked" | "actionButtonsStacked"
   | "actionImage" | "actionTitle" | "actionDescription" | "actionSkip" | "actionStatusDone" | "actionStatusPending" | "actionStatusError" | "choiceImage"
   | "progress" | "progressTrack" | "progressStep" | "progressStepDone" | "progressStepActive" | "progressFooter" | "error" | "endingTitle" | "endingDescription" | "siteHeader" | "siteFooter" | "brand" | "logo" | "divider" | "image"
   | "region" | "regionItem" | "siteCaret" | "calendar" | "calendarDay" | "calendarNav"
-  | "hero" | "matrixCorner" | "matrixNote" | "siteLogo" | "siteLink" | "siteAction" | "datePick" | "actionsNote" | "pin" | "nav" | "navButton" | "blankCaption" | "comb";
+  | "reviewTitle" | "reviewSectionTitle" | "reviewSeparator" | "reviewRowFirst" | "reviewRowLast" | "hero" | "matrixCorner" | "matrixNote" | "siteLogo" | "siteLink" | "siteAction" | "datePick" | "actionsNote" | "pin" | "nav" | "navButton" | "blankCaption" | "comb";
 export type PartStyles = { [K in PartName]?: PartStyle };
 export type SiteBar = {
   logoUrl?: string; logoAlt?: string; text?: string;
@@ -460,7 +488,7 @@ export type SiteBar = {
   actions?: { label: string; url: string; style?: "button" | "outline" | "link" }[];
 };
 export type Ending = {
-  id: string; title: string; body?: string; redirectUrl?: string; redirectDelaySec?: number; ctaLabel?: string; ctaUrl?: string; ctaRoute?: string; ctaTarget?: "top" | "blank" | "self"; ctaIcon?: string; icon?: string;
+  id: string; title: string; body?: string; redirectUrl?: string; redirectDelaySec?: number; redirectDelayMs?: number; redirectState?: boolean; ctaLabel?: string; ctaUrl?: string; ctaRoute?: string; ctaTarget?: "top" | "blank" | "self"; ctaIcon?: string; icon?: string;
   /** Several calls to action (max 6), each with a url or an in-app route (posted to the host as redirect.route). */
   ctas?: { label: string; url?: string; route?: string; icon?: string; description?: string; style?: "primary" | "secondary" | "card" }[];
   when?: Condition; showScore?: boolean; allowDownload?: boolean; media?: Media; share?: boolean; confetti?: boolean; /** confetti | check | none; wins over `confetti`. */ celebrate?: "confetti" | "check" | "none";
@@ -536,6 +564,10 @@ export type NotificationSettings = {
   rules?: { id: string; name?: string; when: Condition; to?: string[]; toFieldIds?: string[]; subject?: string; body?: string; includeAnswers?: boolean }[];
 };
 export type FormSettings = {
+  /** Pages (origins) whose embeds may open the staging channel without a preview token. */
+  stagingOrigins?: string[];
+  testMode?: boolean;
+  embedOrigins?: string[];
   /** https origins (e.g. "https://app.example.com") a custom field's `component` URL may load an ES module from. The module runs with the form page's privileges: list only origins you control. */
   componentOrigins?: string[];
   /** https origins a media field's video, lottie and image urls may come from, besides /api/media paths. */
@@ -547,8 +579,10 @@ export type FormSettings = {
   stepper?: Theme["progress"];
   /** multi_step: the server POSTs the answers so far to this https url when a section is completed (signed); reply { ok, hidden?, values? } or { errors?, message?, action? } */ stepWebhook?: { url: string; sections?: string[]; timeoutMs?: number; failure?: "open" | "closed" };
   /** the server POSTs the answers before the final submit is stored (signed); reply { ok, ending? } or { errors?, message?, action? } */ finalizeWebhook?: { url: string; timeoutMs?: number; failure?: "open" | "closed" };
-  dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; liveRegion?: "polite" | "assertive" | "off"; contrastCheck?: "off" | "AA" | "AAA"; skipLink?: boolean;
-  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; /** The review step: extra rows, and printButton (default off) for a Print button. */ review?: { rows?: { label: string; value: string }[]; printButton?: boolean }; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
+  /** finalizeWebhook retries (0 to 3) after a timeout, network error or 5xx, same idempotencyKey; default 0 */ finalizeRetries?: number;
+  /** callback.failure_spike webhook when a callback fails more than this share (0 to 1) in 5 minutes; off when unset */ alerts?: { callbackFailureRate?: number };
+  dir?: "auto" | "ltr" | "rtl"; focusOnStepEnter?: "title" | "first-field" | "none" | "host"; focusOnStep?: "heading" | "first-field" | "none"; scrollOnStep?: "frame-top" | "none"; scrollOffset?: number; scrollBehavior?: "smooth" | "instant"; errorPlacement?: "button" | "top"; liveRegion?: "polite" | "assertive" | "off"; contrastCheck?: "off" | "AA" | "AAA"; skipLink?: boolean;
+  showProgress?: boolean; allowBack?: boolean; reviewBeforeSubmit?: boolean; /** The review step: extra rows, and printButton (default off) for a Print button. */ review?: { rows?: { label: string; value: string; section?: string; order?: number; changeSectionId?: string }[]; sections?: { id: string; hidden?: boolean; order?: number; title?: string; summary?: string }[]; hideFields?: string[]; terms?: { label: string; required?: boolean; errorText?: string }; priceSummary?: { currency: string; lines: { label: string; from?: string; amount?: number | string }[]; taxRate?: number; taxLabel?: string; totalLabel?: string }; title?: string; intro?: string; separators?: "between" | "all" | "none"; printButton?: boolean }; allowResume?: boolean; /** "Paste JSON to fill" action above the questions; an object sets its own texts. */ pasteToFill?: boolean | { label?: string; hint?: string; button?: string; invalid?: string }; /** "* Indicates required question" under the title, plus a progress-saved note when allowResume is on. */ requiredLegend?: boolean; savePartials?: boolean; /** "You are offline" line, and save and retry on reconnect. Default off. */ offlineNotice?: boolean; abandonReminder?: { enabled?: boolean; afterHours?: number; emailFieldId?: string }; /** Skip interception: a one-tap reason survey and rescue offers before the embed skips. */ onSkip?: ExitIntercept; /** The same on desktop exit intent (pointer leaves the top of the window). */ onExitIntent?: ExitIntercept; /** Deep link for response.abandoned / response.skipped, e.g. "https://app.example.com/setup/{section}?ff_resume={token}". Default: the hosted form. */ resumeUrlTemplate?: string;
   /** ISO date-time. The form shows a "not open yet" state until then. */
   openAt?: string;
   closeAt?: string; maxResponses?: number; oneResponsePerRespondent?: boolean;
@@ -599,7 +633,7 @@ export type FormSettings = {
   /** Each response adds or updates a workspace table row; map is column id to field id ("$id" = response id). */
   tableWrite?: { tableId: string; mode?: "append" | "upsert"; keyColumn?: string; map: Record<string, string> };
   /** Collect over SMS and/or WhatsApp, one question per message. */
-  sms?: { enabled: boolean; channels?: ("sms" | "whatsapp")[]; expiryMinutes?: number; intro?: string };
+  sms?: { enabled: boolean; channels?: ("sms" | "whatsapp")[]; expiryMinutes?: number; intro?: string; capturePhone?: boolean };
   /** Saved logic test scenarios, re-run on publish; gate "block" stops publishing on a failure, "warn" reports it. */
   logicTests?: { gate?: "block" | "warn"; scenarios: { id: string; name: string; answers: Record<string, unknown>; expect: { ending?: string; visible?: string[]; hidden?: string[]; path?: string[] } }[] };
   /** Haptic buzz and a soft click on choosing and submitting; off under reduced motion and when the comfort panel turns motion off. */
@@ -665,7 +699,7 @@ export type FormSettings = {
   tracking?: Record<string, unknown>;
   externalStorage?: ExternalStorageSettings;
   notifications?: NotificationSettings;
-  seo?: { title?: string; description?: string; imageUrl?: string; noindex?: boolean };
+  seo?: { title?: string; description?: string; imageUrl?: string; noindex?: boolean; faviconUrl?: string };
   translations?: Record<string, Record<string, string>>;
   [other: string]: unknown;
 };
@@ -680,13 +714,16 @@ export type ThemeBackground = {
 /** Decorative art anchored to a corner or edge. Transparent png and svg keep their aspect ratio. */
 export type ThemeArt = { url: string; placement?: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "left" | "right" | "top" | "bottom"; size?: number; sizeUnit?: "%" | "px"; opacity?: number; repeat?: boolean; front?: boolean };
 export type Theme = {
-  colors: { primary: string; background: string; text: string; secondary?: string; muted?: string; error?: string; buttonText?: string; fieldBackground?: string; border?: string; heading?: string; surface?: string; mutedBackground?: string; accentBackground?: string; ring?: string };
+  colors: { primary: string; background: string; text: string; secondary?: string; muted?: string; error?: string; buttonText?: string; fieldBackground?: string; border?: string; heading?: string; surface?: string; mutedBackground?: string; accentBackground?: string; ring?: string; choiceSelectedBg?: string; choiceSelectedText?: string };
   /** Overrides while the active scheme is dark; absent = the built-in dark palette. Colors accept hex, hsl() and rgb(). */
   dark?: { colors?: Partial<Theme["colors"]>; surface?: string; progress?: { color?: string; track?: string }; parts?: PartStyles; tokens?: Theme["tokens"]; background?: Partial<Pick<ThemeBackground, "kind" | "value" | "overlayOpacity">> };
   /** Stroke width of lucide icons, 0.5-3 (default 1.75). */
   iconStroke?: number;
   font?: string; headingFont?: string; fontSize?: "sm" | "md" | "lg"; radius?: number; spacing?: "compact" | "normal" | "relaxed";
   buttonStyle?: "solid" | "outline" | "pill"; fieldStyle?: "outline" | "filled" | "underline";
+  maxWidth?: "full" | number;
+  transitionDuration?: number;
+  transitionEasing?: "ease" | "linear" | "ease-in" | "ease-out" | "ease-in-out";
   logoUrl?: string; backgroundImageUrl?: string; transition?: "none" | "fade" | "slide"; colorScheme?: "light" | "dark" | "auto"; /** Embeds: transparent frame root and body. */ transparentBackdrop?: boolean; customCss?: string;
   background?: ThemeBackground; alignment?: "left" | "center";
   /** xs is the doc scale (16-20px titles). */
@@ -716,6 +753,8 @@ export type Theme = {
   choiceStyle?: "outline" | "raised" | "solid" | "radio" | "tile" | "plain";
   /** Default row layout of every choice field; a field's own choiceLayout wins. */
   choiceLayout?: "hug" | "full" | "grid";
+  /** Glyphs: none, check, check-circle, arrow, chevron, alert-circle, alert-triangle, info, asterisk, dot, star, heart, sparkles, zap, award, flame, crown, or an inline SVG (max 4000 characters, currentColor). */
+  icons?: { check?: string; back?: string; next?: string; error?: string; required?: string; badge?: string };
   /** false = no A/B/C letter badges on choices (nothing else changes). settings.hotkeys: false hides them too and draws a "radio" choiceStyle as plain radios. */
   keyHints?: boolean;
   /** Default selected mark of every choice; a field's own choiceIndicator wins. */
@@ -724,10 +763,10 @@ export type Theme = {
   actionRows?: { stackBelow?: number | false; stackedButtons?: "row" | "column"; buttonsAlign?: "end" | "start" | "stretch" };
   /** Up to 3 decorative layers behind the questions. */
   art?: ThemeArt[];
-  nav?: { sticky?: "none" | "mobile" | "always"; nextDisabledUntilValid?: boolean; disabledHint?: string; /** arrow, chevron, none or an inline SVG */ nextIcon?: string; backIcon?: string; iconPosition?: "start" | "end"; iconSize?: number; hideNextOnAutoAdvance?: boolean; style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
+  nav?: { backAriaLabel?: string; nextAriaLabel?: string; joined?: boolean; sticky?: "none" | "mobile" | "always"; nextDisabledUntilValid?: boolean; disabledHint?: string; /** arrow, chevron, none or an inline SVG */ nextIcon?: string; backIcon?: string; iconPosition?: "start" | "end"; iconSize?: number; hideNextOnAutoAdvance?: boolean; style?: "arrows" | "chevrons" | "text" | "hidden"; position?: "right" | "left" | "center" };
   progress?: { style?: "bar" | "segmented" | "hairline" | "answered" | "stepper" | "none"; labels?: "section.title" | "none"; clickable?: "visited" | "none"; footerNote?: string | false; footerPlacement?: "below" | "right" | "none"; labelMinWidth?: number; layout?: "inline" | "bar"; compactBelow?: number; thickness?: number; color?: string; track?: string; segments?: "section" | "stage" | "step"; count?: number; preCompleted?: { label: string }[]; display?: "steps" | "percent" | "bar"; countHidden?: boolean; minutesLeft?: boolean };
   numberStyle?: "arrow" | "badge" | "none";
-  numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string };
+  numberBadge?: { shape?: "square" | "rounded" | "circle"; color?: string; mobile?: "inline" | "above" };
   subMarker?: "box" | "letter";
   buttonIcon?: "check" | "arrow" | "none";
   choiceSelected?: "tint" | "solid";
@@ -782,6 +821,7 @@ export type FormDefinition = {
   themeId?: string;
   /** Preview only: options by field id, and host replies; never sent to respondents. */
   previewChoices?: Record<string, { id: string; label: string; value?: string }[]>;
+  previewDays?: Record<string, { date: string; disabled?: boolean; badge?: string; note?: string }[]>;
   previewReplies?: { step?: Record<string, { ok: boolean; [k: string]: unknown }>; finalize?: { ok: boolean; [k: string]: unknown }; validate?: Record<string, { ok: boolean; [k: string]: unknown }> };
   theme?: ThemeOverrides;
   /** Up to 20 rules: while `when` holds for the live answers, `theme` merges over the base theme; later rules win. */
